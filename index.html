@@ -1,0 +1,2761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IB DP Computer Science (2027) — Exam Studio & Dynamic Question Generator</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ib: {
+              950: '#08172a',
+              900: '#0f2744',
+              800: '#1e3a5f',
+              700: '#274b7a',
+              600: '#33619c',
+              100: '#e6effa',
+              50: '#f2f7fd',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            studio: '0 4px 20px -2px rgba(15, 39, 68, 0.08), 0 2px 6px -1px rgba(15, 39, 68, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- PDF.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    /* Base typography & smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f4f7fb;
+      color: #0f172a;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Animated pulse for critical timer state */
+    @keyframes timerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); }
+    }
+    .timer-critical {
+      animation: timerPulse 1.4s infinite;
+    }
+
+    /* Print styling for clean exam results export */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+      .print-expand {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-ib-800 selection:text-white">
+
+  <!-- ==================== GLOBAL TOP HEADER ==================== -->
+  <header class="bg-ib-900 text-white border-b border-ib-800/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-400/25 to-sky-400/20 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-6 h-6 text-sky-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">IB DP Computer Science Exam Studio</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/30">First Assessment 2027</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Dynamic Textbook-Grounded Question Generator & Analytic AI Examiner</p>
+        </div>
+      </div>
+
+      <!-- Global Grounding Status Pill -->
+      <div id="headerGroundingPill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-ib-800/90 border border-white/15 text-xs font-medium text-slate-200">
+        <span id="headerGroundingDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="headerGroundingText">IB 2027 Syllabus Bank Only</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE CONTAINER ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ================================================================
+         VIEW 1: SETUP & TEXTBOOK PDF STUDIO
+         ================================================================ -->
+    <section id="setupView" class="space-y-6">
+
+      <!-- Grounding Status Banner -->
+      <div id="groundingBanner" class="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-colors">
+        <div class="flex items-start gap-3">
+          <div id="groundingBannerIcon" class="mt-0.5 p-2 rounded-xl bg-amber-100 text-amber-700 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="groundingBannerTitle" class="text-sm font-semibold text-amber-950">Grounding Mode: IB CS 2027 Knowledge Bank Only</h2>
+            <p id="groundingBannerDesc" class="text-xs sm:text-sm text-amber-900/80 mt-0.5">
+              You can start practicing immediately, or upload one or more IB Computer Science textbook PDFs below to generate questions grounded directly in your textbook's pages and examples.
+            </p>
+          </div>
+        </div>
+        <button id="toggleSourcePanelBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/70 transition cursor-pointer">
+          Hide Source Panel
+        </button>
+      </div>
+
+      <!-- 1. TEXTBOOK PDF MANAGER PANEL -->
+      <div id="sourceManagerPanel" class="bg-white rounded-2xl border border-slate-200/90 shadow-studio overflow-hidden">
+        <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-ib-900 text-white text-xs font-bold flex items-center justify-center">1</span>
+            <div>
+              <h2 class="text-base font-bold text-ib-900">Textbook PDF & Study Source Manager</h2>
+              <p class="text-xs text-slate-500">Client-side PDF text extraction via PDF.js — files never leave your browser except retrieved excerpts for question generation.</p>
+            </div>
+          </div>
+
+          <!-- Tabs: Upload PDF vs Paste Excerpt -->
+          <div class="inline-flex rounded-xl bg-slate-200/70 p-1 self-start sm:self-auto">
+            <button id="tabUploadPdf" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-ib-900 shadow-sm transition cursor-pointer">
+              Upload Textbook PDFs
+            </button>
+            <button id="tabPasteExcerpt" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-ib-900 transition cursor-pointer">
+              Paste Textbook Excerpt
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <!-- Tab Panel A: PDF Upload -->
+          <div id="panelUploadPdf" class="space-y-4">
+            <div id="pdfDropZone" class="relative group border-2 border-dashed border-slate-300 hover:border-ib-700 hover:bg-ib-50/50 rounded-2xl p-6 sm:p-8 text-center transition cursor-pointer">
+              <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
+              <div class="mx-auto w-12 h-12 rounded-2xl bg-ib-100 text-ib-800 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+              </div>
+              <p class="text-sm font-semibold text-slate-800">Drop one or multiple IB CS textbook PDFs here, or <span class="text-ib-700 underline decoration-ib-700/40 underline-offset-2">browse files</span></p>
+              <p class="text-xs text-slate-500 mt-1">Text is indexed page-by-page so our relevance retriever feeds the best matching textbook passages into every generated question.</p>
+            </div>
+
+            <!-- PDF Parsing Progress Indicator -->
+            <div id="pdfProgressWrap" class="hidden rounded-xl bg-ib-50 border border-ib-100 p-4 space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold text-ib-900">
+                <span id="pdfProgressLabel" class="flex items-center gap-2">
+                  <svg class="w-4 h-4 animate-spin text-ib-700" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                  </svg>
+                  Extracting textbook pages...
+                </span>
+                <span id="pdfProgressPct" class="font-mono">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-ib-100 overflow-hidden">
+                <div id="pdfProgressBar" class="h-full bg-ib-800 rounded-full transition-all duration-150" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Panel B: Paste Excerpt -->
+          <div id="panelPasteExcerpt" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="excerptTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Source Title / Textbook Chapter</label>
+                <input id="excerptTitleInput" type="text" placeholder="e.g., Hodder IB CS 2027 — Chapter A2 Networks" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ib-700/30 focus:border-ib-700" />
+              </div>
+              <div>
+                <label for="excerptPageInput" class="block text-xs font-semibold text-slate-700 mb-1">Page Reference (Optional)</label>
+                <input id="excerptPageInput" type="text" placeholder="e.g., pp. 114–118" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ib-700/30 focus:border-ib-700" />
+              </div>
+            </div>
+            <div>
+              <label for="excerptTextInput" class="block text-xs font-semibold text-slate-700 mb-1">Textbook Text Excerpt (ideal for scanned PDFs or class notes)</label>
+              <textarea id="excerptTextInput" rows="4" placeholder="Paste relevant paragraphs, definitions, code examples, or case studies from your textbook..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ib-700/30 focus:border-ib-700"></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button id="addExcerptBtn" type="button" class="px-4 py-2 rounded-xl bg-ib-800 hover:bg-ib-900 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                + Add Excerpt to Study Sources
+              </button>
+            </div>
+          </div>
+
+          <!-- Uploaded Sources List -->
+          <div id="sourcesListWrap" class="mt-5 hidden">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Loaded Study Sources (<span id="sourcesCount">0</span>)</h3>
+              <button id="clearAllSourcesBtn" type="button" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline cursor-pointer">Clear All</button>
+            </div>
+            <div id="sourcesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. EXAM CONFIGURATION STUDIO -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left / Main Configuration Card -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-studio overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-ib-900 text-white text-xs font-bold flex items-center justify-center">2</span>
+            <div>
+              <h2 class="text-base font-bold text-ib-900">Exam Paper Configuration</h2>
+              <p class="text-xs text-slate-500">Aligned strictly with the official IB Diploma Programme Computer Science (2027) guide.</p>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-6">
+
+            <!-- Row 1: Course Level & Programming Language -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Course Level -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Course Level</label>
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                  <button type="button" data-level="SL" class="level-btn py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer">
+                    Standard Level (SL)
+                  </button>
+                  <button type="button" data-level="HL" class="level-btn py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer">
+                    Higher Level (HL)
+                  </button>
+                </div>
+                <p id="levelHelperText" class="text-[11px] text-slate-500 mt-1.5">HL includes all SL topics plus HL-only extensions (A1.4, A3.4, A4.2–4.3, B3.2, B4.1, etc.).</p>
+              </div>
+
+              <!-- Programming Language -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Theme B Language</label>
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                  <button type="button" data-lang="Python" class="lang-btn py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer">
+                    Python
+                  </button>
+                  <button type="button" data-lang="Java" class="lang-btn py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer">
+                    Java
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Used for code tracing, OOP, ADTs, and algorithmic writing questions.</p>
+              </div>
+            </div>
+
+            <!-- Row 2: Study Topic Selector -->
+            <div>
+              <label for="topicSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Study Topic or Subtopic (2027 Syllabus)</label>
+              <select id="topicSelect" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ib-700/30 focus:border-ib-700 transition cursor-pointer">
+                <!-- Populated dynamically by JS based on SL/HL -->
+              </select>
+
+              <!-- Selected Topic Syllabus Preview Box -->
+              <div id="topicPreviewCard" class="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span id="topicPreviewBadge" class="font-mono font-semibold text-ib-800 bg-ib-100 px-2 py-0.5 rounded-md"></span>
+                  <span id="topicPreviewScope" class="text-[11px] font-medium text-slate-500"></span>
+                </div>
+                <p id="topicPreviewDesc" class="leading-relaxed text-slate-600"></p>
+              </div>
+            </div>
+
+            <!-- Row 3: Number of Questions & Difficulty -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Question Count -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Number of Questions</label>
+                <div class="grid grid-cols-5 gap-2">
+                  <button type="button" data-qcount="1" class="qcount-btn py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer">1</button>
+                  <button type="button" data-qcount="2" class="qcount-btn py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer">2</button>
+                  <button type="button" data-qcount="3" class="qcount-btn py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer">3</button>
+                  <button type="button" data-qcount="4" class="qcount-btn py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer">4</button>
+                  <button type="button" data-qcount="5" class="qcount-btn py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer">5</button>
+                </div>
+              </div>
+
+              <!-- Difficulty -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Question Difficulty</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" data-diff="Foundation" class="diff-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">Foundation</button>
+                  <button type="button" data-diff="Standard" class="diff-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">Standard</button>
+                  <button type="button" data-diff="Challenging" class="diff-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">Challenging</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 4: Assessment Objective & Official Command Terms -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Assessment Objective (AO) & Command Terms</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-ao="AO1" class="ao-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">AO1 Knowledge</button>
+                <button type="button" data-ao="AO2" class="ao-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">AO2 Application</button>
+                <button type="button" data-ao="AO3" class="ao-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">AO3 Synthesis</button>
+                <button type="button" data-ao="Mixed" class="ao-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">Mixed (AO1–3)</button>
+              </div>
+              <div id="aoTermsPreview" class="mt-3 rounded-xl bg-ib-50/70 border border-ib-100 p-3.5 text-xs">
+                <!-- Populated dynamically with official command terms -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Timed Exam Mode & Generate CTA -->
+        <div class="lg:col-span-4 space-y-5">
+
+          <!-- Timed Mode Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-studio p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-ib-900">Timed Exam Mode</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Simulate official IB DP Paper 1 & Paper 2 pacing.</p>
+              </div>
+              <button id="timedModeToggle" type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-ib-800 transition-colors duration-200 focus:outline-none">
+                <span id="timedModeKnob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 translate-x-5"></span>
+              </button>
+            </div>
+
+            <div id="timedModeDetails" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-2">
+              <div class="flex items-center gap-2 font-semibold text-ib-900">
+                <svg class="w-4 h-4 text-ib-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>IB CS 2027 Timing Rule: 1.5 min (90s) / mark</span>
+              </div>
+              <ul class="text-slate-600 space-y-1 pl-1">
+                <li>• <strong class="text-slate-800">SL Paper 1 & 2:</strong> 75 min / 50 marks (1.5 min/mark)</li>
+                <li>• <strong class="text-slate-800">HL Paper 1 & 2:</strong> 120 min / 80 marks (1.5 min/mark)</li>
+              </ul>
+              <p class="text-[11px] text-ib-800 font-medium pt-1 border-t border-slate-200">
+                Total Time = Total Marks × 90 seconds (auto-calculated once questions are generated; auto-submits at 00:00).
+              </p>
+            </div>
+          </div>
+
+          <!-- Exam Summary & Launch Card -->
+          <div class="bg-gradient-to-br from-ib-900 to-ib-800 rounded-2xl shadow-studio p-5 text-white space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-sky-200">Session Blueprint</h3>
+            <dl class="space-y-2 text-xs">
+              <div class="flex justify-between gap-2 py-1 border-b border-white/10">
+                <dt class="text-slate-300">Course & Language</dt>
+                <dd id="summaryLevelLang" class="font-semibold text-white">HL · Python</dd>
+              </div>
+              <div class="flex justify-between gap-2 py-1 border-b border-white/10">
+                <dt class="text-slate-300">Topic Focus</dt>
+                <dd id="summaryTopic" class="font-semibold text-white text-right truncate max-w-[180px]">A1.1 Hardware</dd>
+              </div>
+              <div class="flex justify-between gap-2 py-1 border-b border-white/10">
+                <dt class="text-slate-300">Paper Format</dt>
+                <dd id="summaryFormat" class="font-semibold text-white">3 Qs · Mixed · Standard</dd>
+              </div>
+              <div class="flex justify-between gap-2 py-1 border-b border-white/10">
+                <dt class="text-slate-300">Exam Timing</dt>
+                <dd id="summaryTiming" class="font-semibold text-sky-200">IB Conditions (90s/mark)</dd>
+              </div>
+              <div class="flex justify-between gap-2 py-1">
+                <dt class="text-slate-300">Knowledge Source</dt>
+                <dd id="summaryGrounding" class="font-semibold text-amber-300">IB 2027 Bank Only</dd>
+              </div>
+            </dl>
+
+            <button id="generateExamBtn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-white hover:bg-sky-50 text-ib-900 font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+              <svg class="w-5 h-5 text-ib-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+              </svg>
+              <span>Generate Practice Exam</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 2: ACTIVE EXAM STUDIO
+         ================================================================ -->
+    <section id="examView" class="hidden space-y-6">
+
+      <!-- Sticky Exam Header Bar -->
+      <div class="sticky top-3 z-30 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-studio px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <button id="exitExamBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+            ← Setup
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="examMetaLevel" class="px-2 py-0.5 rounded-md bg-ib-900 text-white text-[11px] font-bold">HL</span>
+              <h2 id="examMetaTitle" class="text-sm sm:text-base font-bold text-ib-900 truncate max-w-[220px] sm:max-w-md">Practice Exam</h2>
+            </div>
+            <p id="examGroundingNote" class="text-[11px] text-slate-500 mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-4 flex-wrap">
+          <!-- Answered Progress -->
+          <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+            Answered: <span id="examAnsweredCount" class="font-mono text-ib-900">0 / 0</span>
+          </div>
+
+          <!-- Total Marks -->
+          <div class="px-3 py-1.5 rounded-xl bg-ib-50 border border-ib-100 text-xs font-semibold text-ib-900">
+            Total: <span id="examTotalMarks" class="font-mono">0 marks</span>
+          </div>
+
+          <!-- Live Countdown Timer -->
+          <div id="examTimerBadge" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-xl bg-ib-900 text-white font-mono text-sm font-bold shadow-sm transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="examTimerDisplay">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retrieved Excerpts Summary (if grounded in PDFs) -->
+      <div id="examRetrievedBanner" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-900 flex items-start gap-2.5">
+        <svg class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <span class="font-semibold">Textbook-Grounded Exam:</span>
+          <span id="examRetrievedList"></span>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="examQuestionsContainer" class="space-y-6"></div>
+
+      <!-- Exam Footer Submit Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-studio p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-xs sm:text-sm text-slate-600">
+          Review all responses carefully. Your answers will be graded against the analytic IB 2027 markscheme with whole-integer marks and command-term feedback.
+        </div>
+        <button id="submitExamBtn" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-ib-900 hover:bg-ib-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Submit Answers for Marking</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 3: FINAL SCORE DASHBOARD & EXAMINER REVIEW
+         ================================================================ -->
+    <section id="resultsView" class="hidden space-y-6">
+
+      <!-- Action Header (Hidden when printing) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2">
+          <button id="backToSetupBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition cursor-pointer">
+            ← Return to Setup
+          </button>
+          <button id="regenerateSameBtn" type="button" class="px-4 py-2 rounded-xl bg-ib-900 hover:bg-ib-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            ↻ Generate New Questions (Same Settings)
+          </button>
+        </div>
+        <button id="printResultsBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-ib-900 flex items-center gap-2 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+          </svg>
+          <span>Print / Save Results</span>
+        </button>
+      </div>
+
+      <!-- Hero Score Summary Dashboard -->
+      <div class="bg-gradient-to-br from-ib-950 via-ib-900 to-ib-800 rounded-2xl text-white p-6 sm:p-8 shadow-studio print-break-inside-avoid">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-sky-200 text-xs font-semibold">Examiner Report · IB CS 2027</span>
+              <span id="resultsMetaBadge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 text-xs font-medium"></span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Assessment Complete</h2>
+            <p id="resultsTopicSummary" class="text-sm text-slate-300"></p>
+          </div>
+
+          <!-- KPI Tiles -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 shrink-0">
+            <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Total Marks</div>
+              <div id="kpiMarks" class="text-xl sm:text-2xl font-extrabold font-mono mt-1">0 / 0</div>
+            </div>
+            <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Percentage</div>
+              <div id="kpiPercent" class="text-xl sm:text-2xl font-extrabold font-mono mt-1">0%</div>
+            </div>
+            <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Est. IB Band</div>
+              <div id="kpiGrade" class="text-xl sm:text-2xl font-extrabold font-mono mt-1 text-emerald-300">—</div>
+            </div>
+            <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Time Taken</div>
+              <div id="kpiTime" class="text-xl sm:text-2xl font-extrabold font-mono mt-1 text-sky-200">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AO Performance Breakdown -->
+        <div class="mt-6 pt-5 border-t border-white/15">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-200 mb-3">Performance by Assessment Objective</h3>
+          <div id="aoBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Detailed Question-by-Question Review -->
+      <div class="space-y-5">
+        <h3 class="text-lg font-bold text-ib-900">Question-by-Question Examiner Review</h3>
+        <div id="resultsReviewContainer" class="space-y-5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== LOADING OVERLAY MODAL ==================== -->
+  <div id="loadingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ib-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-ib-50 border border-ib-100 flex items-center justify-center">
+        <svg class="w-8 h-8 text-ib-800 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
+          <path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+      </div>
+      <div>
+        <h3 id="loadingTitle" class="text-base font-bold text-ib-900">Generating IB Practice Exam...</h3>
+        <p id="loadingSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Retrieving relevant syllabus statements and drafting authentic markschemes.</p>
+      </div>
+      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+        <div class="h-full bg-ib-800 rounded-full animate-pulse w-2/3 mx-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM DIALOG / CONFIRM / ERROR MODAL ==================== -->
+  <div id="dialogModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ib-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="dialogIconWrap" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-amber-100 text-amber-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="dialogTitle" class="text-base font-bold text-slate-900">Notice</h3>
+          <p id="dialogMessage" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="dialogActions" class="flex items-center justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"></div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200 bg-white/70 py-4 mt-10 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>IB DP Computer Science (First Assessment 2027) Study & Exam Studio</span>
+      <span>Client-side PDF.js Parsing · Gemini Analytic Examiner</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       APPLICATION SCRIPT
+       ======================================================================== -->
+  <script>
+    /**************************************************************************
+     * 1. PDF.JS WORKER CONFIGURATION
+     **************************************************************************/
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    /**************************************************************************
+     * 2. OFFICIAL IB DP COMPUTER SCIENCE (FIRST ASSESSMENT 2027) KNOWLEDGE BANK
+     **************************************************************************/
+    const AO_METADATA = {
+      AO1: {
+        label: 'AO1 — Knowledge & Understanding',
+        typicalMarks: '1–2 marks per question',
+        terms: ['Define', 'Label', 'List', 'State'],
+        description: 'Recall and recognize facts, terminology, definitions, and standard concepts.'
+      },
+      AO2: {
+        label: 'AO2 — Application & Analysis',
+        typicalMarks: '2–4 marks per question',
+        terms: ['Calculate', 'Describe', 'Distinguish', 'Estimate', 'Identify', 'Outline', 'Trace'],
+        description: 'Apply concepts, perform calculations/conversions, trace code or logic, and distinguish features.'
+      },
+      AO3: {
+        label: 'AO3 — Synthesis & Evaluation',
+        typicalMarks: '4–8 marks per question',
+        terms: ['Compare', 'Construct', 'Deduce', 'Discuss', 'Evaluate', 'Explain', 'Justify', 'Sketch', 'Suggest', 'To what extent'],
+        description: 'Construct solutions/algorithms/diagrams, explain mechanisms deeply, compare trade-offs, and evaluate systems.'
+      },
+      Mixed: {
+        label: 'Mixed Paper (AO1, AO2 & AO3)',
+        typicalMarks: 'Balanced IB exam progression (1–8 marks)',
+        terms: ['Define', 'State', 'Outline', 'Describe', 'Trace', 'Calculate', 'Construct', 'Explain', 'Compare', 'Evaluate', 'Discuss'],
+        description: 'Mirrors a realistic IB Paper 1 / Paper 2 section progressing from AO1 recall through AO2 application to AO3 synthesis/evaluation.'
+      }
+    };
+
+    const IB_SYLLABUS = [
+      {
+        themeId: 'A',
+        themeName: 'Theme A: Concepts of computer science',
+        topics: [
+          {
+            code: 'A1',
+            title: 'Computer fundamentals',
+            hlOnly: false,
+            subtopics: [
+              {
+                code: 'A1.1',
+                title: 'Computer hardware and operation',
+                hlOnly: false,
+                slStatements: [
+                  'A1.1.1 Functions and interactions of CPU components: ALU, CU, registers (IR, PC, MAR, MDR, AC), and buses (address, data, control).',
+                  'A1.1.2 Role of a GPU in parallel processing and graphics/compute workloads.',
+                  'A1.1.4 Primary memory: RAM, ROM, L1/L2/L3 cache memory, cache hit and cache miss mechanics.',
+                  'A1.1.5 Fetch-decode-execute (FDE) cycle step-by-step using PC, MAR, MDR, IR, CU, ALU, and AC.',
+                  'A1.1.7 Secondary storage devices and media: SSD, HDD, eMMC, NAS, optical media, flash storage; trade-offs in speed, cost, durability, and capacity.',
+                  'A1.1.8 Data compression: lossy vs lossless compression, run-length encoding (RLE), and transform coding.',
+                  'A1.1.9 Cloud computing service models: SaaS, PaaS, and IaaS.'
+                ],
+                hlStatements: [
+                  'A1.1.3 (HL) Architectural and workload differences between CPU and GPU (latency-optimized few cores vs throughput-optimized many cores, SIMD/parallelism).',
+                  'A1.1.6 (HL) Pipelining in multi-core architectures: instruction overlap, throughput gains, stalls/hazards.'
+                ],
+                keywords: ['cpu', 'alu', 'cu', 'control unit', 'register', 'ir', 'pc', 'mar', 'mdr', 'accumulator', 'bus', 'address bus', 'data bus', 'control bus', 'gpu', 'ram', 'rom', 'cache', 'l1', 'l2', 'l3', 'cache hit', 'cache miss', 'fetch', 'decode', 'execute', 'pipelining', 'multi-core', 'ssd', 'hdd', 'emmc', 'nas', 'optical', 'flash', 'compression', 'lossy', 'lossless', 'rle', 'run-length', 'transform coding', 'cloud', 'saas', 'paas', 'iaas']
+              },
+              {
+                code: 'A1.2',
+                title: 'Data representation and computer logic',
+                hlOnly: false,
+                slStatements: [
+                  'A1.2.1 Representation and conversions between binary, hexadecimal, and denary/decimal number systems.',
+                  'A1.2.2 Binary storage of integers (unsigned/signed/two\'s complement), characters/strings (ASCII/Unicode), images (resolution, colour depth), audio (sample rate, bit depth), and video.',
+                  'A1.2.3 Logic gates: AND, OR, NOT, NAND, NOR, XOR, XNOR and their truth tables.',
+                  'A1.2.4 Constructing truth tables and logic diagrams from Boolean expressions and problem scenarios.',
+                  'A1.2.5 Simplifying Boolean expressions using Boolean algebra laws and Karnaugh maps (K-maps).'
+                ],
+                hlStatements: [],
+                keywords: ['binary', 'hexadecimal', 'hex', 'decimal', 'denary', 'conversion', 'integer', 'string', 'ascii', 'unicode', 'image', 'audio', 'video', 'pixel', 'sample rate', 'logic gate', 'and', 'or', 'not', 'nand', 'nor', 'xor', 'xnor', 'truth table', 'karnaugh', 'k-map', 'boolean algebra', 'logic diagram']
+              },
+              {
+                code: 'A1.3',
+                title: 'Operating systems and control systems',
+                hlOnly: false,
+                slStatements: [
+                  'A1.3.1 Role and core functions of an operating system (memory management, process/CPU scheduling, file management, device/peripheral management, security, UI).',
+                  'A1.3.2 CPU scheduling algorithms: First-Come First-Served (FCFS), Round Robin (RR), Multilevel Queue, and Priority scheduling.',
+                  'A1.3.3 Polling vs interrupts in handling I/O and hardware/software events.'
+                ],
+                hlStatements: [
+                  'A1.3.5 (HL) Multitasking, resource contention, and deadlock (causes, prevention, detection, recovery).',
+                  'A1.3.6 (HL) Open-loop and closed-loop control systems; roles of sensors, actuators, and transducers (ADC/DAC).',
+                  'A1.3.7 (HL) Real-world control systems (e.g., autonomous vehicles, HVAC, industrial robotics, traffic light controllers).'
+                ],
+                keywords: ['operating system', 'os', 'scheduling', 'fcfs', 'round robin', 'multilevel queue', 'priority', 'polling', 'interrupt', 'multitasking', 'resource contention', 'deadlock', 'control system', 'open-loop', 'closed-loop', 'feedback', 'sensor', 'actuator', 'transducer', 'embedded']
+              },
+              {
+                code: 'A1.4',
+                title: 'Translation',
+                hlOnly: true,
+                slStatements: [],
+                hlStatements: [
+                  'A1.4.1 (HL) Translation approaches: compilers, interpreters, Just-In-Time (JIT) compilation, and bytecode interpreters.',
+                  'A1.4.2 (HL) Trade-offs in error detection, translation time, execution speed, portability, rapid development, performance-critical applications, and cross-platform deployment.'
+                ],
+                keywords: ['translation', 'compiler', 'interpreter', 'jit', 'just-in-time', 'bytecode', 'virtual machine', 'portability', 'error detection', 'machine code', 'source code', 'cross-platform']
+              }
+            ]
+          },
+          {
+            code: 'A2',
+            title: 'Networks',
+            hlOnly: false,
+            subtopics: [
+              {
+                code: 'A2.1',
+                title: 'Network fundamentals',
+                hlOnly: false,
+                slStatements: [
+                  'A2.1.1 Network types and scopes: LAN, WAN, PAN, VPN.',
+                  'A2.1.2 Network infrastructures: internet, cloud, distributed, edge, and mobile networks.',
+                  'A2.1.3 Networking hardware: gateways, firewalls, modems, NICs, routers, switches, and wireless access points (WAPs).',
+                  'A2.1.4 Core network protocols: TCP, UDP, HTTP, HTTPS, and DHCP.'
+                ],
+                hlStatements: [
+                  'A2.1.5 (HL) TCP/IP 4-layer model (Application, Transport, Internet, Link/Network Interface) and encapsulation/decapsulation across layers.'
+                ],
+                keywords: ['lan', 'wan', 'pan', 'vpn', 'internet', 'cloud', 'distributed', 'edge', 'mobile', 'gateway', 'firewall', 'modem', 'nic', 'router', 'switch', 'wap', 'tcp', 'udp', 'http', 'https', 'dhcp', 'tcp/ip', '4-layer', 'application layer', 'transport layer']
+              },
+              {
+                code: 'A2.2',
+                title: 'Network architecture',
+                hlOnly: false,
+                slStatements: [
+                  'A2.2.1 Network topologies: star, mesh, and hybrid topologies (reliability, scalability, cost, fault tolerance).',
+                  'A2.2.3 Network models: client-server vs peer-to-peer (P2P).',
+                  'A2.2.4 Network segmentation, subnetting, and Virtual Local Area Networks (VLANs) for performance and security.'
+                ],
+                hlStatements: [
+                  'A2.2.2 (HL) Dedicated server roles: DNS server, DHCP server, file server, mail server, proxy server, and web server.'
+                ],
+                keywords: ['topology', 'star', 'mesh', 'hybrid', 'client-server', 'peer-to-peer', 'p2p', 'segmentation', 'subnetting', 'vlan', 'dns', 'dhcp', 'file server', 'mail server', 'proxy', 'web server']
+              },
+              {
+                code: 'A2.3',
+                title: 'Data transmissions',
+                hlOnly: false,
+                slStatements: [
+                  'A2.3.1 IP addressing: IPv4 vs IPv6, public vs private IP addresses, static vs dynamic IP addressing, and Network Address Translation (NAT).',
+                  'A2.3.2 Transmission media: fibre optic, twisted pair (copper), and wireless (Wi-Fi/cellular/radio) — bandwidth, latency, interference, range, cost.',
+                  'A2.3.3 Packet switching: packet structure (header, payload, trailer), routing across hops, reassembly, error checking.'
+                ],
+                hlStatements: [
+                  'A2.3.4 (HL) Static routing vs dynamic routing protocols (routing tables, adaptability, overhead, convergence).'
+                ],
+                keywords: ['ipv4', 'ipv6', 'public ip', 'private ip', 'static ip', 'dynamic ip', 'nat', 'fibre optic', 'fiber', 'twisted pair', 'wireless', 'packet switching', 'packet', 'routing', 'static routing', 'dynamic routing', 'bandwidth', 'latency']
+              },
+              {
+                code: 'A2.4',
+                title: 'Network security',
+                hlOnly: false,
+                slStatements: [
+                  'A2.4.1 Network perimeter controls: firewalls (packet filtering/stateful) and NAT as basic security barriers.',
+                  'A2.4.4 Cryptography fundamentals: symmetric vs asymmetric encryption, public/private key pairs, and digital certificates (CA).'
+                ],
+                hlStatements: [
+                  'A2.4.2 (HL) Network and web vulnerabilities: DDoS, Man-in-the-Middle (MitM), phishing, SQL injection (SQLi), Cross-Site Scripting (XSS), and zero-day exploits.',
+                  'A2.4.3 (HL) Countermeasures: IDS, IPS, Multi-Factor Authentication (MFA), SSL/TLS, Content Security Policy (CSP), and input validation/parameterized queries.'
+                ],
+                keywords: ['security', 'firewall', 'nat', 'encryption', 'symmetric', 'asymmetric', 'public key', 'private key', 'digital certificate', 'ddos', 'mitm', 'man-in-the-middle', 'phishing', 'sql injection', 'sqli', 'xss', 'zero-day', 'ids', 'ips', 'mfa', 'ssl', 'tls', 'csp', 'input validation']
+              }
+            ]
+          },
+          {
+            code: 'A3',
+            title: 'Databases',
+            hlOnly: false,
+            subtopics: [
+              {
+                code: 'A3.1',
+                title: 'Database fundamentals',
+                hlOnly: false,
+                slStatements: [
+                  'A3.1.1 Features of relational databases: tables, records/tuples, fields/attributes, primary keys (PK), foreign keys (FK), composite keys, and referential integrity.',
+                  'A3.1.2 Benefits and limitations of relational databases compared to flat-file systems (redundancy, consistency, concurrency, complexity).'
+                ],
+                hlStatements: [],
+                keywords: ['relational database', 'rdbms', 'table', 'record', 'field', 'primary key', 'foreign key', 'composite key', 'referential integrity', 'redundancy', 'flat file']
+              },
+              {
+                code: 'A3.2',
+                title: 'Database design',
+                hlOnly: false,
+                slStatements: [
+                  'A3.2.1 Conceptual, logical, and physical database schemas.',
+                  'A3.2.2 Entity-Relationship Diagrams (ERDs) including cardinality (1:1, 1:M, M:N) and modality (optional/mandatory).',
+                  'A3.2.3 Choosing appropriate data types and constructing normalized relational tables.',
+                  'A3.2.4 Normalization to 1NF, 2NF, and 3NF (eliminating repeating groups, partial dependencies, transitive dependencies) and purposeful denormalization trade-offs.'
+                ],
+                hlStatements: [],
+                keywords: ['schema', 'conceptual', 'logical', 'physical', 'erd', 'entity-relationship', 'cardinality', 'modality', 'data type', 'normalization', '1nf', '2nf', '3nf', 'partial dependency', 'transitive dependency', 'denormalization']
+              },
+              {
+                code: 'A3.3',
+                title: 'Database programming',
+                hlOnly: false,
+                slStatements: [
+                  'A3.3.1 Data Definition Language (DDL: CREATE, ALTER, DROP) vs Data Manipulation Language (DML: SELECT, INSERT, UPDATE, DELETE).',
+                  'A3.3.2 Writing and interpreting up to two-table SQL queries using SELECT, JOIN, WHERE, GROUP BY, HAVING, LIKE, and ORDER BY.',
+                  'A3.3.3 Modifying data with INSERT, UPDATE, DELETE and understanding how indexes impact read vs write performance.'
+                ],
+                hlStatements: [
+                  'A3.3.4 (HL) SQL aggregate functions: AVG, COUNT, MAX, MIN, SUM combined with GROUP BY and HAVING.',
+                  'A3.3.5 (HL) Database views: virtual views vs materialized views (security, query simplification, freshness vs speed).',
+                  'A3.3.6 (HL) Transaction Control Language (TCL: BEGIN TRANSACTION, COMMIT, ROLLBACK) and ACID properties (Atomicity, Consistency, Isolation, Durability).'
+                ],
+                keywords: ['sql', 'ddl', 'dml', 'select', 'join', 'where', 'group by', 'having', 'like', 'order by', 'insert', 'update', 'delete', 'index', 'aggregate', 'avg', 'count', 'max', 'min', 'sum', 'view', 'virtual view', 'materialized view', 'acid', 'tcl', 'transaction', 'commit', 'rollback']
+              },
+              {
+                code: 'A3.4',
+                title: 'Alternative databases and data warehouses',
+                hlOnly: true,
+                slStatements: [],
+                hlStatements: [
+                  'A3.4.1 (HL) Alternative database paradigms: NoSQL (document, key-value, graph, wide-column), cloud databases, spatial databases, and in-memory databases.',
+                  'A3.4.2 (HL) Data warehouses, ETL processes, OLAP (Online Analytical Processing), and data mining.',
+                  'A3.4.3 (HL) Distributed databases, replication/sharding, and maintaining ACID properties (or eventual consistency trade-offs).'
+                ],
+                keywords: ['nosql', 'document database', 'graph database', 'cloud database', 'spatial database', 'in-memory', 'data warehouse', 'olap', 'data mining', 'distributed database', 'acid', 'sharding', 'replication']
+              }
+            ]
+          },
+          {
+            code: 'A4',
+            title: 'Machine learning',
+            hlOnly: false,
+            subtopics: [
+              {
+                code: 'A4.1',
+                title: 'Machine learning fundamentals',
+                hlOnly: false,
+                slStatements: [
+                  'A4.1.1 Machine learning paradigms: supervised learning, unsupervised learning, reinforcement learning, deep learning, and transfer learning.',
+                  'A4.1.2 Hardware platforms for ML training and inference: CPU, GPU, TPU, ASIC, FPGA, edge computing, cloud computing, and HPC.'
+                ],
+                hlStatements: [],
+                keywords: ['machine learning', 'supervised', 'unsupervised', 'reinforcement learning', 'deep learning', 'transfer learning', 'cpu', 'gpu', 'tpu', 'asic', 'fpga', 'edge', 'cloud', 'hpc', 'training', 'inference']
+              },
+              {
+                code: 'A4.2',
+                title: 'Data preprocessing',
+                hlOnly: true,
+                slStatements: [],
+                hlStatements: [
+                  'A4.2.1 (HL) Data cleaning: handling missing values (imputation vs removal), duplicates, inconsistencies, and outlier detection/handling.',
+                  'A4.2.2 (HL) Feature scaling: normalization (min-max) vs standardization (z-score).',
+                  'A4.2.3 (HL) Feature selection techniques: filter, wrapper, and embedded methods.',
+                  'A4.2.4 (HL) Curse of dimensionality and conceptual dimensionality reduction (note: mathematical PCA/LDA derivations are explicitly out of scope in IB 2027).'
+                ],
+                keywords: ['preprocessing', 'data cleaning', 'outlier', 'imputation', 'missing values', 'normalization', 'standardization', 'feature selection', 'filter', 'wrapper', 'embedded', 'curse of dimensionality', 'dimensionality reduction']
+              },
+              {
+                code: 'A4.3',
+                title: 'Machine learning approaches',
+                hlOnly: true,
+                slStatements: [],
+                hlStatements: [
+                  'A4.3.1 (HL) Regression and classification: linear regression & coefficient of determination (r^2), K-Nearest Neighbours (K-NN), and decision trees.',
+                  'A4.3.2 (HL) Hyperparameter tuning, model evaluation metrics (accuracy, precision, recall, F1 score, confusion matrix), and mitigating overfitting vs underfitting.',
+                  'A4.3.3 (HL) Unsupervised approaches: clustering (e.g., k-means) and association rule learning.',
+                  'A4.3.4 (HL) Reinforcement learning: agent, environment, states, actions, cumulative reward, and exploration vs exploitation trade-off.',
+                  'A4.3.5 (HL) Genetic algorithms: population, fitness function, selection, crossover, mutation.',
+                  'A4.3.6 (HL) Artificial Neural Networks (ANNs): perceptrons, Multi-Layer Perceptrons (MLPs), Convolutional Neural Networks (CNNs), and appropriate model selection.'
+                ],
+                keywords: ['linear regression', 'r^2', 'k-nn', 'knn', 'decision tree', 'hyperparameter', 'accuracy', 'precision', 'recall', 'f1', 'overfitting', 'underfitting', 'clustering', 'association rules', 'cumulative reward', 'exploration', 'exploitation', 'genetic algorithm', 'ann', 'neural network', 'perceptron', 'mlp', 'cnn', 'model selection']
+              },
+              {
+                code: 'A4.4',
+                title: 'Ethical considerations',
+                hlOnly: false,
+                slStatements: [
+                  'A4.4.1 Accountability, transparency/explainability, algorithmic fairness, and training data bias in ML/AI systems.',
+                  'A4.4.2 Privacy, informed consent, data governance, environmental energy/water impact of training models, societal impacts, and ethics of emerging technologies.'
+                ],
+                hlStatements: [],
+                keywords: ['ethics', 'accountability', 'fairness', 'bias', 'training data bias', 'privacy', 'consent', 'environmental', 'societal', 'transparency', 'explainability', 'emerging technology']
+              }
+            ]
+          }
+        ]
+      },
+      {
+        themeId: 'B',
+        themeName: 'Theme B: Computational thinking and problem-solving',
+        topics: [
+          {
+            code: 'B1',
+            title: 'Computational thinking',
+            hlOnly: false,
+            subtopics: [
+              {
+                code: 'B1.1',
+                title: 'Approaches to computational thinking',
+                hlOnly: false,
+                slStatements: [
+                  'B1.1.1 Problem specification: identifying inputs, outputs, preconditions, constraints, and stakeholders.',
+                  'B1.1.2 Core computational thinking pillars: abstraction, decomposition, pattern recognition, and algorithmic design.',
+                  'B1.1.3 Constructing, interpreting, and tracing flowcharts and structured algorithms.'
+                ],
+                hlStatements: [],
+                keywords: ['computational thinking', 'problem specification', 'abstraction', 'decomposition', 'pattern recognition', 'algorithmic design', 'flowchart', 'trace', 'pseudocode']
+              }
+            ]
+          },
+          {
+            code: 'B2',
+            title: 'Programming',
+            hlOnly: false,
+            subtopics: [
+              {
+                code: 'B2.1',
+                title: 'Programming fundamentals',
+                hlOnly: false,
+                slStatements: [
+                  'B2.1.1 Variables, constants, global vs local scope, and primitive/string data types.',
+                  'B2.1.2 String manipulation and substrings (indexing, slicing, length, concatenation).',
+                  'B2.1.3 Exception handling using try/catch/finally (Java) or try/except/finally (Python).',
+                  'B2.1.4 Debugging techniques (syntax, runtime, logic errors) and manual trace tables.'
+                ],
+                hlStatements: [],
+                keywords: ['variable', 'global', 'local', 'scope', 'data type', 'string', 'substring', 'exception', 'try', 'catch', 'except', 'finally', 'debugging', 'trace table', 'logic error', 'runtime error']
+              },
+              {
+                code: 'B2.2',
+                title: 'Data structures',
+                hlOnly: false,
+                slStatements: [
+                  'B2.2.1 Static vs dynamic data structures (memory allocation, resizing, performance).',
+                  'B2.2.2 1D and 2D arrays, ArrayLists (Java), and Python lists — traversal, searching, updating.',
+                  'B2.2.3 Linear abstract structures: Stacks (LIFO: push, pop, peek, isEmpty) and Queues (FIFO: enqueue, dequeue, isEmpty).'
+                ],
+                hlStatements: [],
+                keywords: ['data structure', 'static', 'dynamic', 'array', '1d array', '2d array', 'arraylist', 'list', 'stack', 'lifo', 'push', 'pop', 'queue', 'fifo', 'enqueue', 'dequeue']
+              },
+              {
+                code: 'B2.3',
+                title: 'Programming constructs',
+                hlOnly: false,
+                slStatements: [
+                  'B2.3.1 Control flow constructs: sequence, selection (if/else/elif/switch), counted loops (for), and conditional loops (while).',
+                  'B2.3.2 Functions/methods, parameter passing, return values, modularization, and variable scope.'
+                ],
+                hlStatements: [],
+                keywords: ['sequence', 'selection', 'loop', 'for loop', 'while loop', 'function', 'method', 'parameter', 'return', 'modularization', 'scope']
+              },
+              {
+                code: 'B2.4',
+                title: 'Programming algorithms',
+                hlOnly: false,
+                slStatements: [
+                  'B2.4.1 Evaluating algorithm efficiency using Big O notation for time and space complexity (O(1), O(log n), O(n), O(n log n), O(n^2)).',
+                  'B2.4.2 Standard searching algorithms: linear search and binary search (preconditions, tracing, efficiency).',
+                  'B2.4.3 Standard sorting algorithms: bubble sort and selection sort (tracing passes, swaps, comparisons, Big O).'
+                ],
+                hlStatements: [
+                  'B2.4.4 (HL) Recursion concepts: base case, recursive case, call stack frames, stack overflow, recursion vs iteration.',
+                  'B2.4.5 (HL) Constructing and tracing simple non-branching recursive algorithms (e.g., factorial, power, linear traversal, countdown).'
+                ],
+                keywords: ['big o', 'time complexity', 'space complexity', 'linear search', 'binary search', 'bubble sort', 'selection sort', 'sorting', 'searching', 'recursion', 'base case', 'call stack', 'recursive']
+              },
+              {
+                code: 'B2.5',
+                title: 'File processing',
+                hlOnly: false,
+                slStatements: [
+                  'B2.5.1 Sequential text file processing: opening, reading line-by-line, writing, appending, and closing files safely with exception handling.'
+                ],
+                hlStatements: [],
+                keywords: ['file processing', 'sequential', 'text file', 'read', 'write', 'append', 'close', 'file i/o', 'csv']
+              }
+            ]
+          },
+          {
+            code: 'B3',
+            title: 'Object-oriented programming',
+            hlOnly: false,
+            subtopics: [
+              {
+                code: 'B3.1',
+                title: 'Fundamentals of OOP for a single class',
+                hlOnly: false,
+                slStatements: [
+                  'B3.1.1 Classes, objects, attributes/fields, methods, instantiation, and constructors.',
+                  'B3.1.2 Interpreting and constructing UML class diagrams (visibility +/-/#, types, methods).',
+                  'B3.1.3 Static vs non-static (instance) attributes and methods.',
+                  'B3.1.4 Encapsulation, data hiding, access modifiers (private/public/protected), and getters/setters.'
+                ],
+                hlStatements: [],
+                keywords: ['oop', 'class', 'object', 'uml', 'class diagram', 'static', 'non-static', 'constructor', 'encapsulation', 'access modifier', 'private', 'public', 'getter', 'setter']
+              },
+              {
+                code: 'B3.2',
+                title: 'Fundamentals of OOP for multiple classes',
+                hlOnly: true,
+                slStatements: [],
+                hlStatements: [
+                  'B3.2.1 (HL) Inheritance (superclass/subclass, extends, super), polymorphism, method overriding, and method overloading.',
+                  'B3.2.2 (HL) Abstract classes and interfaces (contracts, code reuse).',
+                  'B3.2.3 (HL) Object relationships: composition (strong ownership) vs aggregation (weak ownership) in code and UML.',
+                  'B3.2.4 (HL) Software design patterns: Singleton, Factory, and Observer patterns (purpose, structure, use cases).'
+                ],
+                keywords: ['inheritance', 'polymorphism', 'overriding', 'overloading', 'abstract class', 'composition', 'aggregation', 'design pattern', 'singleton', 'factory', 'observer', 'superclass', 'subclass']
+              }
+            ]
+          },
+          {
+            code: 'B4',
+            title: 'Abstract data types',
+            hlOnly: true,
+            subtopics: [
+              {
+                code: 'B4.1',
+                title: 'Fundamentals of ADTs',
+                hlOnly: true,
+                slStatements: [],
+                hlStatements: [
+                  'B4.1.1 (HL) Linked lists: singly linked, doubly linked, and circular linked lists (nodes, pointers/references, insertion, deletion, traversal).',
+                  'B4.1.2 (HL) Binary Search Trees (BSTs): structure, insertion, search, in-order/pre-order/post-order traversals, balanced vs skewed performance.',
+                  'B4.1.3 (HL) Sets and Hash Tables: hash functions, collision resolution (chaining, open addressing/linear probing), load factor, and standard implementations (Java HashMap/HashSet, Python dict/set).'
+                ],
+                keywords: ['adt', 'abstract data type', 'linked list', 'singly', 'doubly', 'circular', 'node', 'pointer', 'bst', 'binary search tree', 'traversal', 'in-order', 'pre-order', 'post-order', 'set', 'hash table', 'hash function', 'collision', 'chaining', 'load factor', 'hashmap', 'hashset', 'dict']
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**************************************************************************
+     * 3. APPLICATION STATE
+     **************************************************************************/
+    const state = {
+      // Uploaded PDFs and pasted excerpts
+      // Each item: { id, name, sourceType: 'pdf' | 'excerpt', pageCount, wordCount, pages: [{ pageNum, text }] }
+      sources: [],
+      sourcePanelOpen: true,
+
+      // Configuration
+      config: {
+        level: 'HL',            // 'SL' | 'HL'
+        language: 'Python',     // 'Python' | 'Java'
+        topicValue: 'A1.1',     // e.g., 'A1' or 'A1.1'
+        questionCount: 3,       // 1..5
+        ao: 'Mixed',            // 'AO1' | 'AO2' | 'AO3' | 'Mixed'
+        difficulty: 'Standard', // 'Foundation' | 'Standard' | 'Challenging'
+        timedMode: true
+      },
+
+      // Active exam session
+      exam: {
+        questions: [],
+        retrievedExcerpts: [],  // Excerpts actually sent to Gemini for transparency
+        answers: {},            // { [questionId]: string }
+        editorModes: {},        // { [questionId]: 'prose' | 'code' }
+        totalMarks: 0,
+        totalSecondsAllocated: 0,
+        secondsRemaining: 0,
+        startTimeMs: null,
+        elapsedSeconds: 0,
+        timerInterval: null,
+        autoSubmitted: false
+      },
+
+      // Results after marking
+      results: null
+    };
+
+    /**************************************************************************
+     * 4. UTILITY HELPERS & UI MODALS / TOASTS
+     **************************************************************************/
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatClock(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function countWords(text = '') {
+      const trimmed = text.trim();
+      if (!trimmed) return 0;
+      return trimmed.split(/\s+/).length;
+    }
+
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-ib-900 text-white border-ib-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-700 text-white border-rose-600'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      $('toastContainer').appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function showLoading(title, subtitle) {
+      $('loadingTitle').textContent = title;
+      $('loadingSubtitle').textContent = subtitle;
+      $('loadingModal').classList.remove('hidden');
+      $('loadingModal').classList.add('flex');
+    }
+
+    function hideLoading() {
+      $('loadingModal').classList.add('hidden');
+      $('loadingModal').classList.remove('flex');
+    }
+
+    /**
+     * Custom accessible dialog modal (replaces native alert() and confirm()).
+     */
+    function showDialog({ title, message, variant = 'warning', buttons = [] }) {
+      const iconStyles = {
+        warning: 'bg-amber-100 text-amber-700',
+        error: 'bg-rose-100 text-rose-700',
+        info: 'bg-ib-100 text-ib-800'
+      };
+      $('dialogIconWrap').className = `w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconStyles[variant] || iconStyles.info}`;
+      $('dialogTitle').textContent = title;
+      $('dialogMessage').textContent = message;
+
+      const actionsEl = $('dialogActions');
+      actionsEl.innerHTML = '';
+      buttons.forEach((btn) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.textContent = btn.label;
+        el.className = btn.primary
+          ? 'px-4 py-2 rounded-xl bg-ib-900 hover:bg-ib-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer'
+          : 'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer';
+        el.addEventListener('click', () => {
+          closeDialog();
+          if (typeof btn.onClick === 'function') btn.onClick();
+        });
+        actionsEl.appendChild(el);
+      });
+
+      $('dialogModal').classList.remove('hidden');
+      $('dialogModal').classList.add('flex');
+    }
+
+    function closeDialog() {
+      $('dialogModal').classList.add('hidden');
+      $('dialogModal').classList.remove('flex');
+    }
+
+    /**************************************************************************
+     * 5. SYLLABUS LOOKUP & FILTERING (SL vs HL)
+     **************************************************************************/
+    function getTopicSelectionDetails(topicValue, level) {
+      const isSL = level === 'SL';
+      const matchedSubtopics = [];
+      let label = '';
+
+      for (const theme of IB_SYLLABUS) {
+        for (const topic of theme.topics) {
+          if (isSL && topic.hlOnly) continue;
+
+          if (topic.code === topicValue) {
+            label = `${topic.code} ${topic.title} (All ${level} Subtopics)`;
+            for (const sub of topic.subtopics) {
+              if (isSL && sub.hlOnly) continue;
+              matchedSubtopics.push(sub);
+            }
+          } else {
+            for (const sub of topic.subtopics) {
+              if (isSL && sub.hlOnly) continue;
+              if (sub.code === topicValue) {
+                label = `${sub.code} ${sub.title}`;
+                matchedSubtopics.push(sub);
+              }
+            }
+          }
+        }
+      }
+
+      const statements = [];
+      const hlExcludedStatements = [];
+      const keywords = new Set();
+
+      for (const sub of matchedSubtopics) {
+        sub.slStatements.forEach((s) => statements.push(`[${sub.code}] ${s}`));
+        if (!isSL) {
+          sub.hlStatements.forEach((s) => statements.push(`[${sub.code}] ${s}`));
+        } else {
+          sub.hlStatements.forEach((s) => hlExcludedStatements.push(`[${sub.code}] ${s}`));
+        }
+        sub.keywords.forEach((k) => keywords.add(k.toLowerCase()));
+        keywords.add(sub.code.toLowerCase());
+        sub.title.toLowerCase().split(/\W+/).filter((w) => w.length > 2).forEach((w) => keywords.add(w));
+      }
+
+      return {
+        label,
+        subtopics: matchedSubtopics,
+        statements,
+        hlExcludedStatements,
+        keywords: Array.from(keywords),
+        isThemeB: topicValue.startsWith('B')
+      };
+    }
+
+    function populateTopicDropdown() {
+      const select = $('topicSelect');
+      const isSL = state.config.level === 'SL';
+      const previousVal = state.config.topicValue;
+      select.innerHTML = '';
+
+      let stillValid = false;
+
+      for (const theme of IB_SYLLABUS) {
+        const group = document.createElement('optgroup');
+        group.label = theme.themeName;
+
+        for (const topic of theme.topics) {
+          if (isSL && topic.hlOnly) continue;
+
+          // Major Topic Option
+          const topicOpt = document.createElement('option');
+          topicOpt.value = topic.code;
+          const hlTag = topic.hlOnly ? ' [HL Only]' : '';
+          topicOpt.textContent = `${topic.code} — ${topic.title} (All Subtopics)${hlTag}`;
+          group.appendChild(topicOpt);
+          if (topic.code === previousVal) stillValid = true;
+
+          // Subtopic Options
+          for (const sub of topic.subtopics) {
+            if (isSL && sub.hlOnly) continue;
+            const subOpt = document.createElement('option');
+            subOpt.value = sub.code;
+            let scopeLabel = '';
+            if (sub.hlOnly) scopeLabel = ' [HL Only]';
+            else if (sub.hlStatements.length > 0 && !isSL) scopeLabel = ' [SL + HL]';
+            subOpt.textContent = `   ↳ ${sub.code} ${sub.title}${scopeLabel}`;
+            group.appendChild(subOpt);
+            if (sub.code === previousVal) stillValid = true;
+          }
+        }
+
+        select.appendChild(group);
+      }
+
+      if (stillValid) {
+        select.value = previousVal;
+      } else {
+        // Fallback to A1.1 if user switched from an HL-only topic to SL
+        state.config.topicValue = 'A1.1';
+        select.value = 'A1.1';
+      }
+
+      renderTopicPreview();
+      updateSessionBlueprint();
+    }
+
+    function renderTopicPreview() {
+      const details = getTopicSelectionDetails(state.config.topicValue, state.config.level);
+      $('topicPreviewBadge').textContent = details.label;
+      $('topicPreviewScope').textContent = `${details.statements.length} syllabus statement${details.statements.length === 1 ? '' : 's'} active (${state.config.level})`;
+      const previewBullets = details.statements.slice(0, 3).map((s) => s.replace(/^\[[^\]]+\]\s*/, ''));
+      const extraCount = details.statements.length - previewBullets.length;
+      $('topicPreviewDesc').textContent =
+        previewBullets.join(' · ') + (extraCount > 0 ? ` (+${extraCount} more statements)` : '');
+    }
+
+    /**************************************************************************
+     * 6. TEXTBOOK PDF PARSER & CLIENT-SIDE RELEVANCE RETRIEVER
+     **************************************************************************/
+    async function handlePdfFiles(fileList) {
+      const files = Array.from(fileList).filter(
+        (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+      );
+      if (files.length === 0) {
+        showToast('Please select valid PDF files (.pdf).', 'warning');
+        return;
+      }
+      if (typeof pdfjsLib === 'undefined') {
+        showDialog({
+          title: 'PDF.js Failed to Load',
+          message: 'The PDF parsing library could not be reached. Please check your internet connection or use the "Paste Textbook Excerpt" tab instead.',
+          variant: 'error',
+          buttons: [{ label: 'Close', primary: true }]
+        });
+        return;
+      }
+
+      $('pdfProgressWrap').classList.remove('hidden');
+
+      for (let fIdx = 0; fIdx < files.length; fIdx++) {
+        const file = files[fIdx];
+        try {
+          $('pdfProgressLabel').innerHTML = `
+            <svg class="w-4 h-4 animate-spin text-ib-700" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            Reading ${escapeHtml(file.name)} (${fIdx + 1}/${files.length})...`;
+          $('pdfProgressBar').style.width = '4%';
+          $('pdfProgressPct').textContent = '4%';
+
+          const arrayBuffer = await file.arrayBuffer();
+          const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const totalPages = pdfDoc.numPages;
+          const pages = [];
+          let totalWords = 0;
+
+          for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+            const page = await pdfDoc.getPage(pageNum);
+            const content = await page.getTextContent();
+            const rawText = content.items.map((item) => item.str).join(' ');
+            const cleanText = rawText.replace(/\s+/g, ' ').trim();
+            const words = countWords(cleanText);
+            totalWords += words;
+            if (cleanText.length > 0) {
+              pages.push({ pageNum: String(pageNum), text: cleanText });
+            }
+
+            const pct = Math.round((pageNum / totalPages) * 100);
+            $('pdfProgressBar').style.width = `${pct}%`;
+            $('pdfProgressPct').textContent = `${pct}% (${pageNum}/${totalPages} pp.)`;
+          }
+
+          if (totalWords < 20) {
+            showToast(
+              `"${file.name}" appears scanned/image-only (${totalWords} words extracted). Try the "Paste Textbook Excerpt" tab.`,
+              'warning'
+            );
+          } else {
+            state.sources.push({
+              id: `pdf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              name: file.name,
+              sourceType: 'pdf',
+              pageCount: totalPages,
+              wordCount: totalWords,
+              pages
+            });
+            showToast(`Indexed "${file.name}" (${totalPages} pages, ${totalWords.toLocaleString()} words).`, 'success');
+          }
+        } catch (err) {
+          console.error('PDF extraction error:', err);
+          showToast(`Could not parse "${file.name}". Ensure it is an unencrypted PDF.`, 'error');
+        }
+      }
+
+      $('pdfProgressWrap').classList.add('hidden');
+      $('pdfFileInput').value = '';
+      renderSourcesUI();
+    }
+
+    function addPastedExcerpt() {
+      const title = $('excerptTitleInput').value.trim() || 'Pasted Textbook Excerpt';
+      const pageRef = $('excerptPageInput').value.trim() || 'Excerpt';
+      const text = $('excerptTextInput').value.trim();
+
+      if (text.length < 30) {
+        showToast('Please paste at least a short paragraph (30+ characters).', 'warning');
+        return;
+      }
+
+      // Split long pasted excerpts into ~350-word virtual chunks for sharper retrieval
+      const words = text.split(/\s+/);
+      const chunkSize = 350;
+      const pages = [];
+      for (let i = 0; i < words.length; i += chunkSize) {
+        const chunkIdx = Math.floor(i / chunkSize) + 1;
+        const label = words.length > chunkSize ? `${pageRef} (Part ${chunkIdx})` : pageRef;
+        pages.push({ pageNum: label, text: words.slice(i, i + chunkSize).join(' ') });
+      }
+
+      state.sources.push({
+        id: `exc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name: title,
+        sourceType: 'excerpt',
+        pageCount: pages.length,
+        wordCount: words.length,
+        pages
+      });
+
+      $('excerptTitleInput').value = '';
+      $('excerptPageInput').value = '';
+      $('excerptTextInput').value = '';
+      renderSourcesUI();
+      showToast(`Added "${title}" (${words.length.toLocaleString()} words).`, 'success');
+    }
+
+    function removeSource(id) {
+      state.sources = state.sources.filter((s) => s.id !== id);
+      renderSourcesUI();
+    }
+
+    function renderSourcesUI() {
+      const hasSources = state.sources.length > 0;
+      $('sourcesCount').textContent = state.sources.length;
+      $('sourcesListWrap').classList.toggle('hidden', !hasSources);
+
+      const list = $('sourcesList');
+      list.innerHTML = '';
+
+      state.sources.forEach((src) => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5';
+        const badgeClass = src.sourceType === 'pdf'
+          ? 'bg-ib-100 text-ib-800'
+          : 'bg-indigo-100 text-indigo-800';
+        const badgeText = src.sourceType === 'pdf' ? 'PDF' : 'EXCERPT';
+
+        card.innerHTML = `
+          <div class="min-w-0 flex items-center gap-3">
+            <span class="px-2 py-1 rounded-lg text-[10px] font-bold tracking-wider ${badgeClass} shrink-0">${badgeText}</span>
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-semibold text-slate-800 truncate" title="${escapeHtml(src.name)}">${escapeHtml(src.name)}</p>
+              <p class="text-[11px] text-slate-500 font-mono">${src.pageCount} ${src.sourceType === 'pdf' ? (src.pageCount === 1 ? 'page' : 'pages') : (src.pageCount === 1 ? 'section' : 'sections')} · ${src.wordCount.toLocaleString()} words</p>
+            </div>
+          </div>
+          <button type="button" data-remove-id="${src.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0" title="Remove source">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        `;
+        card.querySelector('[data-remove-id]').addEventListener('click', () => removeSource(src.id));
+        list.appendChild(card);
+      });
+
+      // Update Grounding Status Indicators across header, banner, and blueprint
+      if (hasSources) {
+        const totalPages = state.sources.reduce((a, b) => a + b.pageCount, 0);
+        const totalWords = state.sources.reduce((a, b) => a + b.wordCount, 0);
+
+        $('headerGroundingDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        $('headerGroundingText').textContent = `Textbook PDFs (${state.sources.length}) + IB 2027 Bank`;
+
+        $('groundingBanner').className = 'rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-colors';
+        $('groundingBannerIcon').className = 'mt-0.5 p-2 rounded-xl bg-emerald-100 text-emerald-700 shrink-0';
+        $('groundingBannerIcon').innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>`;
+        $('groundingBannerTitle').className = 'text-sm font-semibold text-emerald-950';
+        $('groundingBannerTitle').textContent = 'Grounding Mode: Uploaded Textbook Sources + IB CS 2027 Knowledge Bank';
+        $('groundingBannerDesc').className = 'text-xs sm:text-sm text-emerald-900/80 mt-0.5';
+        $('groundingBannerDesc').textContent = `${state.sources.length} source(s) loaded (${totalPages} pages/sections, ${totalWords.toLocaleString()} words). Top-scoring relevant pages will be dynamically injected with citations into your exam.`;
+        $('toggleSourcePanelBtn').className = 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100/70 transition cursor-pointer';
+      } else {
+        $('headerGroundingDot').className = 'w-2 h-2 rounded-full bg-amber-400';
+        $('headerGroundingText').textContent = 'IB 2027 Syllabus Bank Only';
+
+        $('groundingBanner').className = 'rounded-2xl border border-amber-200 bg-amber-50/80 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-colors';
+        $('groundingBannerIcon').className = 'mt-0.5 p-2 rounded-xl bg-amber-100 text-amber-700 shrink-0';
+        $('groundingBannerIcon').innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>`;
+        $('groundingBannerTitle').className = 'text-sm font-semibold text-amber-950';
+        $('groundingBannerTitle').textContent = 'Grounding Mode: IB CS 2027 Knowledge Bank Only';
+        $('groundingBannerDesc').className = 'text-xs sm:text-sm text-amber-900/80 mt-0.5';
+        $('groundingBannerDesc').textContent = 'You can start practicing immediately, or upload one or more IB Computer Science textbook PDFs below to generate questions grounded directly in your textbook\'s pages and examples.';
+        $('toggleSourcePanelBtn').className = 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/70 transition cursor-pointer';
+      }
+
+      updateSessionBlueprint();
+    }
+
+    /**
+     * Client-Side Relevance Retriever:
+     * Scores every page across all loaded PDFs/excerpts against the selected IB topic,
+     * subtopic codes, titles, and syllabus keyword bank, returning the top excerpts.
+     */
+    function retrieveRelevantExcerpts(topicDetails, maxExcerpts = 6, maxCharsPerExcerpt = 1800) {
+      if (state.sources.length === 0) return [];
+
+      const keywords = topicDetails.keywords;
+      const subCodes = topicDetails.subtopics.map((s) => s.code.toLowerCase());
+      const subTitles = topicDetails.subtopics.map((s) => s.title.toLowerCase());
+
+      // Extract additional domain words from statements
+      const stopWords = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'that', 'this', 'using', 'such', 'their', 'between', 'across', 'about', 'role', 'core', 'features', 'systems']);
+      const statementTokens = new Set();
+      topicDetails.statements.forEach((st) => {
+        st.toLowerCase()
+          .replace(/[^a-z0-9\s/-]/g, ' ')
+          .split(/\s+/)
+          .filter((w) => w.length >= 4 && !stopWords.has(w))
+          .forEach((w) => statementTokens.add(w));
+      });
+
+      const scoredPages = [];
+
+      for (const source of state.sources) {
+        for (const page of source.pages) {
+          const textLower = page.text.toLowerCase();
+          if (textLower.length < 40) continue;
+
+          let score = 0;
+          let distinctHits = 0;
+
+          // Strong boost for exact IB subtopic code match (e.g., "a1.1", "b2.4")
+          for (const code of subCodes) {
+            if (textLower.includes(code)) {
+              score += 18;
+              distinctHits++;
+            }
+          }
+
+          // Strong boost for exact subtopic title phrase match
+          for (const title of subTitles) {
+            if (textLower.includes(title)) {
+              score += 14;
+              distinctHits++;
+            }
+          }
+
+          // Weighted keyword matching (multi-word phrases score higher)
+          for (const kw of keywords) {
+            if (kw.length < 2) continue;
+            const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
+            const matches = textLower.match(regex);
+            if (matches && matches.length > 0) {
+              const isPhrase = kw.includes(' ') || kw.includes('-');
+              const weight = isPhrase ? 6 : 3;
+              // Cap repeated frequency so a glossary/index page doesn't dominate unfairly
+              score += weight * Math.min(matches.length, 4);
+              distinctHits++;
+            }
+          }
+
+          // Bonus from syllabus statement vocabulary
+          for (const tok of statementTokens) {
+            if (textLower.includes(tok)) {
+              score += 1.2;
+            }
+          }
+
+          // Diversity bonus for matching multiple unique domain concepts
+          score += distinctHits * 2.5;
+
+          // Mild penalty for likely Table of Contents / Index pages (lots of dots or short numbers)
+          const dotRuns = (page.text.match(/\.{4,}/g) || []).length;
+          if (dotRuns > 4) score *= 0.35;
+
+          // Normalize mildly by length so huge pages don't automatically beat dense pages
+          const wordLen = Math.max(80, countWords(page.text));
+          const normalizedScore = score / Math.pow(wordLen / 250, 0.25);
+
+          scoredPages.push({
+            fileName: source.name,
+            pageNum: page.pageNum,
+            score: Number(normalizedScore.toFixed(2)),
+            distinctHits,
+            excerpt: page.text.slice(0, maxCharsPerExcerpt)
+          });
+        }
+      }
+
+      scoredPages.sort((a, b) => b.score - a.score);
+
+      // Prefer pages with positive relevance score; if none matched strongly (e.g., general notes), still take top 3 excerpts
+      const positive = scoredPages.filter((p) => p.score >= 4);
+      const selected = (positive.length > 0 ? positive : scoredPages).slice(0, maxExcerpts);
+      return selected;
+    }
+
+    /**************************************************************************
+     * 7. GEMINI API CLIENT (WITH EXPONENTIAL BACKOFF & STRUCTURED JSON)
+     **************************************************************************/
+    async function callGeminiStructured({ systemPrompt, userPrompt, responseSchema, temperature = 0.6 }) {
+      const apiKey = ''; // Automatically supplied by Canvas runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          temperature,
+          responseMimeType: 'application/json',
+          responseSchema
+        }
+      };
+
+      const maxRetries = 4;
+      let delayMs = 1000;
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            const errBody = await response.text().catch(() => '');
+            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+              await new Promise((res) => setTimeout(res, delayMs));
+              delayMs *= 2;
+              continue;
+            }
+            throw new Error(`API HTTP ${response.status}: ${errBody.slice(0, 200)}`);
+          }
+
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error('The AI model returned an empty response.');
+          }
+
+          return safeParseJson(rawText);
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxRetries) {
+            await new Promise((res) => setTimeout(res, delayMs));
+            delayMs *= 2;
+          }
+        }
+      }
+
+      throw lastError || new Error('Failed to communicate with the Gemini API.');
+    }
+
+    function safeParseJson(rawText) {
+      try {
+        return JSON.parse(rawText);
+      } catch (_) {
+        // Attempt extraction if wrapped in markdown fences
+        const cleaned = rawText
+          .replace(/^```json\s*/i, '')
+          .replace(/^```\s*/i, '')
+          .replace(/```\s*$/i, '')
+          .trim();
+        return JSON.parse(cleaned);
+      }
+    }
+
+    /**************************************************************************
+     * 8. EXAM GENERATION WORKFLOW
+     **************************************************************************/
+    async function generatePracticeExam() {
+      const cfg = state.config;
+      const topicDetails = getTopicSelectionDetails(cfg.topicValue, cfg.level);
+      const retrievedExcerpts = retrieveRelevantExcerpts(topicDetails, 6, 1750);
+      const isGroundedInPdf = retrievedExcerpts.length > 0;
+
+      showLoading(
+        'Generating IB CS 2027 Practice Exam...',
+        isGroundedInPdf
+          ? `Found ${retrievedExcerpts.length} relevant textbook passage(s). Crafting ${cfg.questionCount} fresh ${cfg.level} question(s) with analytic markschemes...`
+          : `Using the IB DP Computer Science 2027 syllabus bank to craft ${cfg.questionCount} fresh ${cfg.level} question(s)...`
+      );
+
+      const aoInfo = AO_METADATA[cfg.ao];
+
+      const systemPrompt = `You are a Principal Examiner for the International Baccalaureate (IB) Diploma Programme Computer Science (First Assessment 2027).
+Your task is to generate authentic, rigorous, completely fresh IB-style examination questions with analytic 1-mark-per-point markschemes and full-mark model answers.
+
+CRITICAL SYLLABUS COMPLIANCE RULES:
+1. Course Level is strictly ${cfg.level}.
+   ${cfg.level === 'SL' ? 'STRICT SL FILTER: You MUST NOT test, mention, or require any HL-only content (such as CPU vs GPU architecture differences A1.1.3, pipelining A1.1.6, deadlock/control systems A1.3.5-A1.3.7, Translation A1.4, TCP/IP 4-layer model A2.1.5, dedicated server types A2.2.2, static vs dynamic routing A2.3.4, network vulnerabilities/countermeasures A2.4.2-A2.4.3, SQL aggregates/views/ACID/TCL A3.3.4-A3.3.6, NoSQL/data warehouses A3.4, ML preprocessing/approaches A4.2-A4.3, recursion B2.4.4-B2.4.5, multi-class OOP B3.2, or ADTs B4.1).' : 'HL LEVEL: You may test both SL core and HL extension assessment statements within the selected topic.'}
+2. Programming Language for any Theme B code snippets or coding tasks is strictly ${cfg.language}. Use authentic, clean ${cfg.language} syntax (never pseudocode unless asked for a flowchart/algorithm outline in B1.1).
+3. Wrap any code snippets, SQL queries, truth tables, or structured data tables inside triple backticks (\`\`\`${cfg.language.toLowerCase()}, \`\`\`sql, or \`\`\`text) inside the prompt and modelAnswer fields so the exam interface renders them in monospace.
+4. Command Terms & Assessment Objectives:
+   - AO1: Define, Label, List, State (1–2 marks)
+   - AO2: Calculate, Describe, Distinguish, Estimate, Identify, Outline, Trace (2–4 marks)
+   - AO3: Compare, Construct, Deduce, Discuss, Evaluate, Explain, Justify, Sketch, Suggest, To what extent (4–8 marks)
+   - Always begin or anchor each question clearly with its exact IB command term.
+5. Analytic Markscheme Integrity:
+   - The "marks" integer MUST be strictly achievable via the discrete 1-mark points in "markscheme". For example, a 4-mark question should have at least 4 clear, discrete 1-mark analytic points (or up to 5-6 acceptable points capped at "marks", noted in markingNotes).
+   - Every question must be self-contained (do not refer to unseen external diagrams; include any needed data/tables/code directly inside the prompt).
+6. Grounding Citation:
+   - When textbook excerpts are provided below, ground the scenario, terminology, examples, or concepts directly in those excerpts and cite the exact filename and page number in "sourceCitation" alongside the IB syllabus statement code (e.g., "Textbook.pdf (p. 42) · IB 2027 A1.1.5").
+   - If no textbook excerpts are provided, cite the IB syllabus statement code (e.g., "IB DP CS 2027 Syllabus Bank · A1.1.5").`;
+
+      const excerptBlock = isGroundedInPdf
+        ? retrievedExcerpts
+            .map(
+              (ex, i) =>
+                `--- EXCERPT ${i + 1} | Source: "${ex.fileName}" | Page: ${ex.pageNum} ---\n${ex.excerpt}`
+            )
+            .join('\n\n')
+        : 'No textbook PDFs uploaded. Generate questions grounded strictly in the official IB DP Computer Science (First Assessment 2027) syllabus statements below.';
+
+      const userPrompt = `Generate exactly ${cfg.questionCount} distinct IB DP Computer Science (First Assessment 2027) exam question(s) with the following specification:
+
+- Course Level: ${cfg.level}
+- Programming Language (if applicable): ${cfg.language}
+- Selected Topic: ${topicDetails.label}
+- Assessment Objective Focus: ${cfg.ao} (${aoInfo.label}; allowed command terms: ${aoInfo.terms.join(', ')})
+- Difficulty Calibration: ${cfg.difficulty} (Foundation = accessible clear scenarios; Standard = authentic mid-to-upper IB exam rigor; Challenging = complex unfamiliar context, deep multi-step reasoning or subtle edge cases)
+- Uniqueness Seed: ${Date.now()}-${Math.random().toString(36).slice(2, 8)}
+
+ACTIVE IB 2027 SYLLABUS STATEMENTS FOR THIS SELECTION:
+${topicDetails.statements.map((s) => `- ${s}`).join('\n')}
+
+${topicDetails.hlExcludedStatements.length > 0 ? `EXCLUDED HL-ONLY STATEMENTS (DO NOT TEST FOR SL):\n${topicDetails.hlExcludedStatements.map((s) => `- ${s}`).join('\n')}` : ''}
+
+RETRIEVED TEXTBOOK EXCERPTS:
+${excerptBlock}
+
+Return strictly valid JSON adhering to the schema.`;
+
+      const responseSchema = {
+        type: 'OBJECT',
+        properties: {
+          questions: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                id: { type: 'STRING' },
+                subtopicCode: { type: 'STRING' },
+                commandTerm: { type: 'STRING' },
+                ao: { type: 'STRING', enum: ['AO1', 'AO2', 'AO3'] },
+                difficulty: { type: 'STRING', enum: ['Foundation', 'Standard', 'Challenging'] },
+                marks: { type: 'INTEGER' },
+                prompt: { type: 'STRING' },
+                sourceCitation: { type: 'STRING' },
+                markscheme: {
+                  type: 'OBJECT',
+                  properties: {
+                    points: {
+                      type: 'ARRAY',
+                      items: { type: 'STRING' }
+                    },
+                    markingNotes: { type: 'STRING' }
+                  },
+                  required: ['points', 'markingNotes']
+                },
+                modelAnswer: { type: 'STRING' }
+              },
+              required: [
+                'id',
+                'subtopicCode',
+                'commandTerm',
+                'ao',
+                'difficulty',
+                'marks',
+                'prompt',
+                'sourceCitation',
+                'markscheme',
+                'modelAnswer'
+              ]
+            }
+          }
+        },
+        required: ['questions']
+      };
+
+      try {
+        const data = await callGeminiStructured({
+          systemPrompt,
+          userPrompt,
+          responseSchema,
+          temperature: 0.72
+        });
+
+        if (!data || !Array.isArray(data.questions) || data.questions.length === 0) {
+          throw new Error('No questions were returned by the generator.');
+        }
+
+        // Normalize & sanitize generated questions
+        const questions = data.questions.slice(0, cfg.questionCount).map((q, idx) => ({
+          id: `Q${idx + 1}`,
+          subtopicCode: q.subtopicCode || cfg.topicValue,
+          commandTerm: q.commandTerm || 'Outline',
+          ao: ['AO1', 'AO2', 'AO3'].includes(q.ao) ? q.ao : 'AO2',
+          difficulty: q.difficulty || cfg.difficulty,
+          marks: Math.max(1, Math.min(10, parseInt(q.marks, 10) || 2)),
+          prompt: q.prompt || '',
+          sourceCitation: q.sourceCitation || `IB CS 2027 · ${q.subtopicCode || cfg.topicValue}`,
+          markscheme: {
+            points: Array.isArray(q.markscheme?.points) && q.markscheme.points.length > 0
+              ? q.markscheme.points
+              : ['Award 1 mark for an accurate, syllabus-aligned point.'],
+            markingNotes: q.markscheme?.markingNotes || 'Award whole integer marks up to the maximum allocation.'
+          },
+          modelAnswer: q.modelAnswer || ''
+        }));
+
+        hideLoading();
+        startExamSession(questions, retrievedExcerpts, topicDetails);
+      } catch (err) {
+        hideLoading();
+        console.error('Exam generation error:', err);
+        showDialog({
+          title: 'Question Generation Failed',
+          message: `We encountered an issue generating your exam (${err.message}). Please try again.`,
+          variant: 'error',
+          buttons: [
+            { label: 'Cancel', primary: false },
+            { label: 'Retry Generation', primary: true, onClick: () => generatePracticeExam() }
+          ]
+        });
+      }
+    }
+
+    /**************************************************************************
+     * 9. ACTIVE EXAM ENGINE & RENDERING
+     **************************************************************************/
+    function startExamSession(questions, retrievedExcerpts, topicDetails) {
+      stopExamTimer();
+
+      const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
+      const totalSeconds = totalMarks * 90; // Official IB CS 2027 rule: 1.5 min (90s) per mark
+
+      state.exam = {
+        questions,
+        retrievedExcerpts,
+        answers: {},
+        editorModes: {},
+        totalMarks,
+        totalSecondsAllocated: totalSeconds,
+        secondsRemaining: totalSeconds,
+        startTimeMs: Date.now(),
+        elapsedSeconds: 0,
+        timerInterval: null,
+        autoSubmitted: false,
+        topicLabel: topicDetails.label
+      };
+
+      // Default editor mode: Code/SQL mode for B2/B3/B4/A3.3 Construct/Trace prompts, else Prose
+      questions.forEach((q) => {
+        state.exam.answers[q.id] = '';
+        const prefersCode =
+          /```|sql|select\s|python|java|class\s|def\s|algorithm|code/i.test(q.prompt) &&
+          ['Construct', 'Trace'].includes(q.commandTerm);
+        state.exam.editorModes[q.id] = prefersCode ? 'code' : 'prose';
+      });
+
+      // Update Header Metadata
+      $('examMetaLevel').textContent = state.config.level;
+      $('examMetaTitle').textContent = topicDetails.label;
+      $('examGroundingNote').textContent = retrievedExcerpts.length > 0
+        ? `Grounded in ${retrievedExcerpts.length} textbook passage(s) + IB CS 2027 Syllabus`
+        : 'Grounded in IB CS 2027 Syllabus Knowledge Bank';
+      $('examTotalMarks').textContent = `${totalMarks} ${totalMarks === 1 ? 'mark' : 'marks'}`;
+
+      // Retrieved Excerpts Summary Banner
+      if (retrievedExcerpts.length > 0) {
+        const uniqueRefs = [];
+        const seen = new Set();
+        retrievedExcerpts.forEach((ex) => {
+          const key = `${ex.fileName} (p. ${ex.pageNum})`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            uniqueRefs.push(key);
+          }
+        });
+        $('examRetrievedList').textContent = ` Questions dynamically synthesized from ${uniqueRefs.join(', ')}.`;
+        $('examRetrievedBanner').classList.remove('hidden');
+      } else {
+        $('examRetrievedBanner').classList.add('hidden');
+      }
+
+      // Render Question Cards
+      renderExamQuestions();
+      updateAnsweredCounter();
+
+      // Switch View
+      switchView('exam');
+
+      // Start Timer if Timed Mode is enabled
+      const timerBadge = $('examTimerBadge');
+      if (state.config.timedMode) {
+        timerBadge.classList.remove('hidden');
+        timerBadge.classList.add('flex');
+        updateTimerUI();
+        state.exam.timerInterval = setInterval(tickExamTimer, 1000);
+        showToast(
+          `IB Timed Mode started: ${formatClock(totalSeconds)} allocated (${totalMarks} marks × 1.5 min).`,
+          'info'
+        );
+      } else {
+        timerBadge.classList.add('hidden');
+        timerBadge.classList.remove('flex');
+      }
+    }
+
+    function stopExamTimer() {
+      if (state.exam.timerInterval) {
+        clearInterval(state.exam.timerInterval);
+        state.exam.timerInterval = null;
+      }
+    }
+
+    function tickExamTimer() {
+      state.exam.secondsRemaining = Math.max(0, state.exam.secondsRemaining - 1);
+      updateTimerUI();
+
+      if (state.exam.secondsRemaining <= 0) {
+        stopExamTimer();
+        state.exam.autoSubmitted = true;
+        showToast('Time expired (00:00). Automatically submitting your responses for marking...', 'warning');
+        submitExamForMarking();
+      }
+    }
+
+    function updateTimerUI() {
+      const rem = state.exam.secondsRemaining;
+      const total = Math.max(1, state.exam.totalSecondsAllocated);
+      const ratio = rem / total;
+      const badge = $('examTimerBadge');
+
+      $('examTimerDisplay').textContent = formatClock(rem);
+
+      badge.classList.remove('bg-ib-900', 'bg-amber-500', 'bg-rose-600', 'text-white', 'text-amber-950', 'timer-critical');
+
+      if (ratio <= 0.1) {
+        badge.classList.add('bg-rose-600', 'text-white', 'timer-critical');
+      } else if (ratio <= 0.25) {
+        badge.classList.add('bg-amber-500', 'text-amber-950');
+      } else {
+        badge.classList.add('bg-ib-900', 'text-white');
+      }
+    }
+
+    /**
+     * Renders question prompts or model answers with monospace code/table blocks,
+     * inline backticks, clean paragraphs, and bolded IB command term on the first occurrence.
+     */
+    function formatAcademicContent(rawText, commandTermToBold = null) {
+      if (!rawText) return '';
+      const segments = [];
+      const codeBlockRegex = /```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = codeBlockRegex.exec(rawText)) !== null) {
+        if (match.index > lastIndex) {
+          segments.push({ type: 'text', content: rawText.slice(lastIndex, match.index) });
+        }
+        segments.push({ type: 'code', lang: match[1] || 'code', content: match[2].replace(/\n$/, '') });
+        lastIndex = codeBlockRegex.lastIndex;
+      }
+      if (lastIndex < rawText.length) {
+        segments.push({ type: 'text', content: rawText.slice(lastIndex) });
+      }
+
+      let commandTermBolded = false;
+
+      return segments
+        .map((seg) => {
+          if (seg.type === 'code') {
+            return `
+              <div class="my-3 rounded-xl overflow-hidden border border-slate-800 bg-slate-900 text-slate-100 shadow-sm">
+                <div class="px-3.5 py-1.5 bg-slate-800/90 border-b border-slate-700/80 text-[10px] font-mono uppercase tracking-wider text-slate-300 flex items-center justify-between">
+                  <span>${escapeHtml(seg.lang)}</span>
+                </div>
+                <pre class="p-3.5 text-xs sm:text-[13px] font-mono leading-relaxed overflow-x-auto"><code>${escapeHtml(seg.content)}</code></pre>
+              </div>`;
+          }
+
+          let html = escapeHtml(seg.content);
+
+          // Inline code ticks `...`
+          html = html.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[0.88em] text-ib-900">$1</code>');
+
+          // Markdown bold **...**
+          html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+
+          // Bold the official IB command term on its first appearance in the stem
+          if (commandTermToBold && !commandTermBolded) {
+            const escapedTerm = commandTermToBold.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const termRegex = new RegExp(`\\b(${escapedTerm})\\b`, 'i');
+            if (termRegex.test(html)) {
+              html = html.replace(
+                termRegex,
+                '<strong class="font-extrabold text-ib-900 underline decoration-ib-600/40 decoration-2 underline-offset-2">$1</strong>'
+              );
+              commandTermBolded = true;
+            }
+          }
+
+          // Split into paragraphs on double newline; preserve single line breaks
+          return html
+            .split(/\n{2,}/)
+            .filter((p) => p.trim().length > 0)
+            .map((p) => `<p class="mb-2.5 last:mb-0 leading-relaxed">${p.replace(/\n/g, '<br />')}</p>`)
+            .join('');
+        })
+        .join('');
+    }
+
+    function renderExamQuestions() {
+      const container = $('examQuestionsContainer');
+      container.innerHTML = '';
+
+      const aoBadgeColors = {
+        AO1: 'bg-sky-100 text-sky-800 border-sky-200',
+        AO2: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        AO3: 'bg-purple-100 text-purple-800 border-purple-200'
+      };
+      const diffBadgeColors = {
+        Foundation: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Standard: 'bg-slate-100 text-slate-700 border-slate-200',
+        Challenging: 'bg-amber-50 text-amber-800 border-amber-200'
+      };
+
+      state.exam.questions.forEach((q, idx) => {
+        const mode = state.exam.editorModes[q.id] || 'prose';
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-studio overflow-hidden';
+
+        card.innerHTML = `
+          <!-- Card Header -->
+          <div class="px-5 sm:px-6 py-3.5 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-ib-900 text-white text-xs font-bold font-mono">Question ${idx + 1}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-ib-100 text-ib-900 text-xs font-mono font-semibold">${escapeHtml(q.subtopicCode)}</span>
+              <span class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${aoBadgeColors[q.ao] || aoBadgeColors.AO2}">${escapeHtml(q.ao)} · ${escapeHtml(q.commandTerm)}</span>
+              <span class="px-2.5 py-1 rounded-lg border text-xs font-medium ${diffBadgeColors[q.difficulty] || diffBadgeColors.Standard}">${escapeHtml(q.difficulty)}</span>
+            </div>
+            <span class="font-mono text-xs sm:text-sm font-bold text-ib-900 bg-white border border-slate-300 px-3 py-1 rounded-lg shadow-xs">
+              [${q.marks} ${q.marks === 1 ? 'mark' : 'marks'}]
+            </span>
+          </div>
+
+          <!-- Question Stem -->
+          <div class="px-5 sm:px-6 pt-5 pb-4 text-sm sm:text-[15px] text-slate-800">
+            ${formatAcademicContent(q.prompt, q.commandTerm)}
+          </div>
+
+          <!-- Answer Editor Area -->
+          <div class="px-5 sm:px-6 pb-5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="ans_${q.id}" class="text-xs font-bold uppercase tracking-wider text-slate-500">Your Response</label>
+              <div class="flex items-center gap-3">
+                <span id="wc_${q.id}" class="text-[11px] font-mono text-slate-400">0 words</span>
+                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                  <button type="button" data-mode-btn="${q.id}" data-mode="prose" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${mode === 'prose' ? 'bg-white text-ib-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
+                    Prose
+                  </button>
+                  <button type="button" data-mode-btn="${q.id}" data-mode="code" class="px-2.5 py-1 rounded-md text-[11px] font-semibold font-mono transition cursor-pointer ${mode === 'code' ? 'bg-slate-900 text-sky-300 shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
+                    Code / SQL
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <textarea
+              id="ans_${q.id}"
+              rows="${Math.min(11, Math.max(5, q.marks + 2))}"
+              spellcheck="${mode === 'prose' ? 'true' : 'false'}"
+              placeholder="${mode === 'code' ? 'Write your ' + state.config.language + ' code, SQL query, or trace table here (Tab inserts 4 spaces)...' : 'Write a clear, structured IB exam response addressing the command term "' + escapeHtml(q.commandTerm) + '"...'}"
+              class="w-full rounded-xl border p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 transition resize-y ${
+                mode === 'code'
+                  ? 'font-mono bg-slate-900 text-slate-100 border-slate-700 placeholder:text-slate-500 focus:ring-sky-500/40 focus:border-sky-400'
+                  : 'font-sans bg-white text-slate-800 border-slate-300 placeholder:text-slate-400 focus:ring-ib-700/25 focus:border-ib-700'
+              }"
+            ></textarea>
+          </div>
+        `;
+
+        const textarea = card.querySelector(`#ans_${q.id}`);
+
+        // Input tracking & word counter
+        textarea.addEventListener('input', (e) => {
+          state.exam.answers[q.id] = e.target.value;
+          const wc = countWords(e.target.value);
+          $(`wc_${q.id}`).textContent = `${wc} ${wc === 1 ? 'word' : 'words'}`;
+          updateAnsweredCounter();
+        });
+
+        // Tab-key indentation support in Code/SQL mode
+        textarea.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab' && state.exam.editorModes[q.id] === 'code') {
+            e.preventDefault();
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const val = textarea.value;
+            if (!e.shiftKey) {
+              textarea.value = val.substring(0, start) + '    ' + val.substring(end);
+              textarea.selectionStart = textarea.selectionEnd = start + 4;
+            } else {
+              // Outdent up to 4 spaces before cursor
+              const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+              if (val.substring(lineStart, lineStart + 4) === '    ') {
+                textarea.value = val.substring(0, lineStart) + val.substring(lineStart + 4);
+                textarea.selectionStart = Math.max(lineStart, start - 4);
+                textarea.selectionEnd = Math.max(lineStart, end - 4);
+              }
+            }
+            state.exam.answers[q.id] = textarea.value;
+          }
+        });
+
+        // Prose vs Code/SQL mode toggles
+        card.querySelectorAll(`[data-mode-btn="${q.id}"]`).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const newMode = btn.getAttribute('data-mode');
+            state.exam.editorModes[q.id] = newMode;
+            applyEditorModeStyle(q.id, newMode, q.commandTerm);
+          });
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function applyEditorModeStyle(qId, mode, commandTerm) {
+      const textarea = $(`ans_${qId}`);
+      if (!textarea) return;
+      textarea.spellcheck = mode === 'prose';
+
+      if (mode === 'code') {
+        textarea.className = 'w-full rounded-xl border p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 transition resize-y font-mono bg-slate-900 text-slate-100 border-slate-700 placeholder:text-slate-500 focus:ring-sky-500/40 focus:border-sky-400';
+        textarea.placeholder = `Write your ${state.config.language} code, SQL query, or trace table here (Tab inserts 4 spaces)...`;
+      } else {
+        textarea.className = 'w-full rounded-xl border p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 transition resize-y font-sans bg-white text-slate-800 border-slate-300 placeholder:text-slate-400 focus:ring-ib-700/25 focus:border-ib-700';
+        textarea.placeholder = `Write a clear, structured IB exam response addressing the command term "${commandTerm}"...`;
+      }
+
+      document.querySelectorAll(`[data-mode-btn="${qId}"]`).forEach((btn) => {
+        const btnMode = btn.getAttribute('data-mode');
+        if (btnMode === mode) {
+          btn.className = btnMode === 'code'
+            ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold font-mono transition cursor-pointer bg-slate-900 text-sky-300 shadow-xs'
+            : 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer bg-white text-ib-900 shadow-xs';
+        } else {
+          btn.className = btnMode === 'code'
+            ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold font-mono transition cursor-pointer text-slate-500 hover:text-slate-800'
+            : 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer text-slate-500 hover:text-slate-800';
+        }
+      });
+    }
+
+    function updateAnsweredCounter() {
+      const total = state.exam.questions.length;
+      const answered = state.exam.questions.filter(
+        (q) => (state.exam.answers[q.id] || '').trim().length > 0
+      ).length;
+      $('examAnsweredCount').textContent = `${answered} / ${total}`;
+    }
+
+    function requestSubmitExam() {
+      const blankCount = state.exam.questions.filter(
+        (q) => (state.exam.answers[q.id] || '').trim().length === 0
+      ).length;
+
+      if (blankCount > 0) {
+        showDialog({
+          title: 'Unanswered Questions Detected',
+          message: `You have ${blankCount} blank ${blankCount === 1 ? 'question' : 'questions'}. Blank answers receive 0 marks. Are you sure you want to submit your paper for marking?`,
+          variant: 'warning',
+          buttons: [
+            { label: 'Keep Writing', primary: false },
+            { label: 'Submit Anyway', primary: true, onClick: () => submitExamForMarking() }
+          ]
+        });
+      } else {
+        submitExamForMarking();
+      }
+    }
+
+    /**************************************************************************
+     * 10. AUTOMATED AI MARKING & EXAMINER FEEDBACK
+     **************************************************************************/
+    async function submitExamForMarking() {
+      stopExamTimer();
+
+      if (state.exam.startTimeMs) {
+        state.exam.elapsedSeconds = Math.max(
+          1,
+          Math.round((Date.now() - state.exam.startTimeMs) / 1000)
+        );
+      }
+
+      showLoading(
+        'IB Examiner Marking in Progress...',
+        'Evaluating every response against the analytic 1-mark IB markscheme and drafting command-term feedback...'
+      );
+
+      const markingPackage = state.exam.questions.map((q) => ({
+        questionId: q.id,
+        subtopicCode: q.subtopicCode,
+        commandTerm: q.commandTerm,
+        ao: q.ao,
+        maxMarks: q.marks,
+        prompt: q.prompt,
+        markschemePoints: q.markscheme.points,
+        markingNotes: q.markscheme.markingNotes,
+        studentAnswer: (state.exam.answers[q.id] || '').trim()
+      }));
+
+      const systemPrompt = `You are a Senior IB Diploma Programme Computer Science (First Assessment 2027) Examiner marking a candidate's script.
+
+STRICT IB ANALYTIC MARKING RULES:
+1. Award ONLY whole integer marks between 0 and maxMarks (no half marks).
+2. If a studentAnswer is empty or completely irrelevant, award 0 marks and mark every markpoint as "missed" with reason "No response provided." (or brief explanation).
+3. Evaluate every single point in markschemePoints individually inside "markpointBreakdown", preserving the exact order and text of each markpoint, with status "awarded" or "missed" and a concise, specific reason referencing what the student wrote.
+4. Accept valid alternative wording, equivalent logic, or correct ${state.config.language} syntax that satisfies the intent of a markpoint (IB positive marking principle — reward valid CS knowledge without penalizing minor spelling/syntax slips unless syntax is the core construct tested).
+5. Ensure marksAwarded <= maxMarks and matches the number of awarded markpoints (capped at maxMarks if the markscheme lists more acceptable points than maxMarks).
+6. Write constructive, command-term-specific "examinerFeedback" explaining: (a) what the candidate did well, and (b) exact technical improvements or command-term depth required to earn full marks.`;
+
+      const userPrompt = `Mark the following IB DP Computer Science (${state.config.level}, ${state.config.language}) candidate script strictly according to each question's analytic markscheme:
+
+${JSON.stringify(markingPackage, null, 2)}
+
+Return strictly valid JSON adhering to the schema.`;
+
+      const responseSchema = {
+        type: 'OBJECT',
+        properties: {
+          evaluations: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                questionId: { type: 'STRING' },
+                marksAwarded: { type: 'INTEGER' },
+                markpointBreakdown: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      point: { type: 'STRING' },
+                      status: { type: 'STRING', enum: ['awarded', 'missed'] },
+                      reason: { type: 'STRING' }
+                    },
+                    required: ['point', 'status', 'reason']
+                  }
+                },
+                examinerFeedback: { type: 'STRING' }
+              },
+              required: ['questionId', 'marksAwarded', 'markpointBreakdown', 'examinerFeedback']
+            }
+          }
+        },
+        required: ['evaluations']
+      };
+
+      try {
+        const data = await callGeminiStructured({
+          systemPrompt,
+          userPrompt,
+          responseSchema,
+          temperature: 0.2
+        });
+
+        if (!data || !Array.isArray(data.evaluations)) {
+          throw new Error('Examiner returned an unexpected marking structure.');
+        }
+
+        // Map evaluations safely back to questions
+        const evalMap = new Map();
+        data.evaluations.forEach((ev) => evalMap.set(ev.questionId, ev));
+
+        const normalizedResults = state.exam.questions.map((q) => {
+          const ev = evalMap.get(q.id);
+          const studentAns = (state.exam.answers[q.id] || '').trim();
+          const marksAwarded = ev
+            ? Math.max(0, Math.min(q.marks, Math.round(Number(ev.marksAwarded) || 0)))
+            : 0;
+
+          const breakdown =
+            ev && Array.isArray(ev.markpointBreakdown) && ev.markpointBreakdown.length > 0
+              ? ev.markpointBreakdown
+              : q.markscheme.points.map((pt) => ({
+                  point: pt,
+                  status: 'missed',
+                  reason: studentAns ? 'Not clearly demonstrated in response.' : 'No response provided.'
+                }));
+
+          return {
+            question: q,
+            studentAnswer: studentAns,
+            editorMode: state.exam.editorModes[q.id] || 'prose',
+            marksAwarded,
+            markpointBreakdown: breakdown,
+            examinerFeedback:
+              ev?.examinerFeedback || 'Review the analytic markscheme points and exemplar model answer below.'
+          };
+        });
+
+        state.results = normalizedResults;
+        hideLoading();
+        renderResultsDashboard();
+        switchView('results');
+      } catch (err) {
+        hideLoading();
+        console.error('Marking error:', err);
+        showDialog({
+          title: 'Automated Marking Failed',
+          message: `We could not complete marking right now (${err.message}). Your answers are safely preserved — click Retry to mark them again.`,
+          variant: 'error',
+          buttons: [
+            { label: 'Back to Exam', primary: false },
+            { label: 'Retry Marking', primary: true, onClick: () => submitExamForMarking() }
+          ]
+        });
+      }
+    }
+
+    /**************************************************************************
+     * 11. RESULTS DASHBOARD & IB GRADE BAND ENGINE
+     **************************************************************************/
+    function estimateIbGrade(percentage) {
+      // Standard IB DP Computer Science indicative grade boundaries
+      if (percentage >= 80) return { band: 7, label: '7 (Excellent)', color: 'text-emerald-300' };
+      if (percentage >= 70) return { band: 6, label: '6 (Very Good)', color: 'text-emerald-300' };
+      if (percentage >= 60) return { band: 5, label: '5 (Good)', color: 'text-sky-300' };
+      if (percentage >= 50) return { band: 4, label: '4 (Satisfactory)', color: 'text-amber-300' };
+      if (percentage >= 40) return { band: 3, label: '3 (Mediocre)', color: 'text-amber-300' };
+      if (percentage >= 28) return { band: 2, label: '2 (Poor)', color: 'text-rose-300' };
+      return { band: 1, label: '1 (Very Poor)', color: 'text-rose-300' };
+    }
+
+    function renderResultsDashboard() {
+      const results = state.results || [];
+      const totalEarned = results.reduce((s, r) => s + r.marksAwarded, 0);
+      const totalPossible = results.reduce((s, r) => s + r.question.marks, 0);
+      const pct = totalPossible > 0 ? Math.round((totalEarned / totalPossible) * 100) : 0;
+      const grade = estimateIbGrade(pct);
+
+      $('resultsMetaBadge').textContent = `${state.config.level} · ${state.config.language} · ${state.config.difficulty}`;
+      $('resultsTopicSummary').textContent = `${state.exam.topicLabel} — ${results.length} ${results.length === 1 ? 'question' : 'questions'} evaluated${state.exam.autoSubmitted ? ' (Auto-submitted at 00:00)' : ''}.`;
+
+      $('kpiMarks').textContent = `${totalEarned} / ${totalPossible}`;
+      $('kpiPercent').textContent = `${pct}%`;
+      $('kpiGrade').textContent = `Band ${grade.band}`;
+      $('kpiGrade').className = `text-xl sm:text-2xl font-extrabold font-mono mt-1 ${grade.color}`;
+      $('kpiTime').textContent = state.config.timedMode
+        ? `${formatClock(state.exam.elapsedSeconds)} / ${formatClock(state.exam.totalSecondsAllocated)}`
+        : `${formatClock(state.exam.elapsedSeconds)} (Untimed)`;
+
+      // AO Breakdown Cards
+      const aoStats = {
+        AO1: { earned: 0, max: 0, count: 0 },
+        AO2: { earned: 0, max: 0, count: 0 },
+        AO3: { earned: 0, max: 0, count: 0 }
+      };
+      results.forEach((r) => {
+        const aoKey = aoStats[r.question.ao] ? r.question.ao : 'AO2';
+        aoStats[aoKey].earned += r.marksAwarded;
+        aoStats[aoKey].max += r.question.marks;
+        aoStats[aoKey].count += 1;
+      });
+
+      const aoGrid = $('aoBreakdownGrid');
+      aoGrid.innerHTML = '';
+      ['AO1', 'AO2', 'AO3'].forEach((ao) => {
+        const st = aoStats[ao];
+        const aoPct = st.max > 0 ? Math.round((st.earned / st.max) * 100) : null;
+        const barColor = aoPct === null ? 'bg-slate-500/40' : aoPct >= 75 ? 'bg-emerald-400' : aoPct >= 50 ? 'bg-amber-400' : 'bg-rose-400';
+
+        const tile = document.createElement('div');
+        tile.className = 'rounded-xl bg-white/10 border border-white/15 p-3.5 space-y-2';
+        tile.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-white">${ao}</span>
+            <span class="font-mono text-slate-200">${st.max > 0 ? `${st.earned}/${st.max} (${aoPct}%)` : 'Not tested'}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <div class="h-full rounded-full ${barColor}" style="width: ${aoPct ?? 0}%"></div>
+          </div>
+        `;
+        aoGrid.appendChild(tile);
+      });
+
+      // Question-by-Question Review Cards
+      const reviewContainer = $('resultsReviewContainer');
+      reviewContainer.innerHTML = '';
+
+      results.forEach((r, idx) => {
+        const q = r.question;
+        const ratio = q.marks > 0 ? r.marksAwarded / q.marks : 0;
+        const scoreBadgeClass =
+          ratio >= 0.75
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+            : ratio >= 0.4
+            ? 'bg-amber-100 text-amber-800 border-amber-300'
+            : 'bg-rose-100 text-rose-800 border-rose-300';
+
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-studio overflow-hidden print-break-inside-avoid';
+
+        const checklistHtml = r.markpointBreakdown
+          .map((mp) => {
+            const awarded = mp.status === 'awarded';
+            return `
+              <li class="flex items-start gap-2.5 p-2.5 rounded-xl border ${
+                awarded ? 'bg-emerald-50/70 border-emerald-200/80' : 'bg-rose-50/60 border-rose-200/80'
+              }">
+                <span class="mt-0.5 shrink-0 w-5 h-5 rounded-full flex items-center justify-center ${
+                  awarded ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+                }">
+                  ${
+                    awarded
+                      ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>'
+                      : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>'
+                  }
+                </span>
+                <div class="min-w-0 text-xs">
+                  <p class="font-semibold ${awarded ? 'text-emerald-950' : 'text-rose-950'}">${escapeHtml(mp.point)}</p>
+                  <p class="mt-0.5 ${awarded ? 'text-emerald-800/85' : 'text-rose-800/85'}">${escapeHtml(mp.reason)}</p>
+                </div>
+              </li>`;
+          })
+          .join('');
+
+        const studentAnsHtml = r.studentAnswer
+          ? r.editorMode === 'code'
+            ? `<pre class="p-3.5 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs overflow-x-auto leading-relaxed"><code>${escapeHtml(r.studentAnswer)}</code></pre>`
+            : `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(r.studentAnswer)}</div>`
+          : `<div class="p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs italic text-slate-400">No response submitted.</div>`;
+
+        card.innerHTML = `
+          <!-- Header -->
+          <div class="px-5 sm:px-6 py-4 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-ib-900 text-white text-xs font-bold font-mono">Question ${idx + 1}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-ib-100 text-ib-900 text-xs font-mono font-semibold">${escapeHtml(q.subtopicCode)}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">${escapeHtml(q.ao)} · ${escapeHtml(q.commandTerm)}</span>
+            </div>
+            <span class="px-3 py-1 rounded-lg border font-mono text-xs sm:text-sm font-bold ${scoreBadgeClass}">
+              ${r.marksAwarded} / ${q.marks} ${q.marks === 1 ? 'mark' : 'marks'}
+            </span>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- Question Stem -->
+            <div class="text-sm text-slate-800 pb-4 border-b border-slate-100">
+              ${formatAcademicContent(q.prompt, q.commandTerm)}
+            </div>
+
+            <!-- Candidate Answer -->
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Your Answer</h4>
+              ${studentAnsHtml}
+            </div>
+
+            <!-- Analytic Markscheme Checklist -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Analytic Markscheme Breakdown</h4>
+                <span class="text-[11px] text-slate-400">Max ${q.marks} ${q.marks === 1 ? 'mark' : 'marks'}</span>
+              </div>
+              <ul class="space-y-2">${checklistHtml}</ul>
+              ${q.markscheme.markingNotes ? `<p class="mt-2 text-[11px] text-slate-500 italic">Marking note: ${escapeHtml(q.markscheme.markingNotes)}</p>` : ''}
+            </div>
+
+            <!-- Examiner Feedback Box -->
+            <div class="rounded-xl bg-ib-50/90 border border-ib-100 p-4">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ib-900 mb-1.5">
+                <svg class="w-4 h-4 text-ib-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                </svg>
+                <span>Examiner Feedback</span>
+              </div>
+              <p class="text-xs sm:text-sm text-ib-950/90 leading-relaxed">${escapeHtml(r.examinerFeedback)}</p>
+            </div>
+
+            <!-- Expandable Model Answer & Source Citation -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <button type="button" data-toggle-model="${q.id}" class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between text-xs font-bold text-ib-900 transition cursor-pointer no-print">
+                <span>View Exemplar Model Answer & Source Citation</span>
+                <svg class="w-4 h-4 transition-transform duration-200" data-chevron="${q.id}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </button>
+              <div id="modelDrawer_${q.id}" class="hidden print-expand px-4 py-4 bg-white border-t border-slate-200 space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Exemplar Full-Mark Response</div>
+                <div class="text-sm text-slate-800">${formatAcademicContent(q.modelAnswer)}</div>
+                <div class="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+                  <span class="font-semibold text-slate-700">Source Citation:</span>
+                  <span class="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(q.sourceCitation)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const toggleBtn = card.querySelector(`[data-toggle-model="${q.id}"]`);
+        const drawer = card.querySelector(`#modelDrawer_${q.id}`);
+        const chevron = card.querySelector(`[data-chevron="${q.id}"]`);
+        toggleBtn.addEventListener('click', () => {
+          const isHidden = drawer.classList.toggle('hidden');
+          chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+
+        reviewContainer.appendChild(card);
+      });
+    }
+
+    /**************************************************************************
+     * 12. CONFIGURATION CONTROLS & VIEW SWITCHING
+     **************************************************************************/
+    function switchView(viewName) {
+      $('setupView').classList.toggle('hidden', viewName !== 'setup');
+      $('examView').classList.toggle('hidden', viewName !== 'exam');
+      $('resultsView').classList.toggle('hidden', viewName !== 'results');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncConfigButtonsUI() {
+      // Level buttons
+      document.querySelectorAll('.level-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-level') === state.config.level;
+        btn.className = active
+          ? 'level-btn py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer bg-ib-900 text-white shadow-sm'
+          : 'level-btn py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-ib-900';
+      });
+      $('levelHelperText').textContent =
+        state.config.level === 'SL'
+          ? 'SL mode hides HL-only topics (A1.4, A3.4, A4.2–4.3, B3.2, B4.1) and strictly excludes HL extension statements.'
+          : 'HL mode unlocks the full 2027 syllabus including all SL core and HL-only extensions.';
+
+      // Language buttons
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-lang') === state.config.language;
+        btn.className = active
+          ? 'lang-btn py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer bg-ib-900 text-white shadow-sm'
+          : 'lang-btn py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-ib-900';
+      });
+
+      // Question count buttons
+      document.querySelectorAll('.qcount-btn').forEach((btn) => {
+        const active = Number(btn.getAttribute('data-qcount')) === state.config.questionCount;
+        btn.className = active
+          ? 'qcount-btn py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer bg-ib-900 text-white border-ib-900 shadow-sm'
+          : 'qcount-btn py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:border-ib-700';
+      });
+
+      // Difficulty buttons
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-diff') === state.config.difficulty;
+        btn.className = active
+          ? 'diff-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-ib-900 text-white border-ib-900 shadow-sm'
+          : 'diff-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:border-ib-700';
+      });
+
+      // AO buttons & Command Term preview
+      document.querySelectorAll('.ao-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-ao') === state.config.ao;
+        btn.className = active
+          ? 'ao-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-ib-900 text-white border-ib-900 shadow-sm'
+          : 'ao-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:border-ib-700';
+      });
+
+      const aoMeta = AO_METADATA[state.config.ao];
+      $('aoTermsPreview').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="font-bold text-ib-900">${escapeHtml(aoMeta.label)}</span>
+          <span class="font-mono text-[11px] font-semibold text-ib-700 bg-white px-2 py-0.5 rounded border border-ib-100">${escapeHtml(aoMeta.typicalMarks)}</span>
+        </div>
+        <p class="text-slate-600 mb-2">${escapeHtml(aoMeta.description)}</p>
+        <div class="flex flex-wrap gap-1.5">
+          ${aoMeta.terms
+            .map((t) => `<span class="px-2 py-0.5 rounded-md bg-white border border-ib-200/80 text-ib-900 font-semibold text-[11px]">${escapeHtml(t)}</span>`)
+            .join('')}
+        </div>
+      `;
+
+      // Timed Mode switch
+      const isTimed = state.config.timedMode;
+      $('timedModeToggle').setAttribute('aria-checked', String(isTimed));
+      $('timedModeToggle').className = `relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+        isTimed ? 'bg-ib-800' : 'bg-slate-300'
+      }`;
+      $('timedModeKnob').className = `pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+        isTimed ? 'translate-x-5' : 'translate-x-0'
+      }`;
+
+      updateSessionBlueprint();
+    }
+
+    function updateSessionBlueprint() {
+      const details = getTopicSelectionDetails(state.config.topicValue, state.config.level);
+      $('summaryLevelLang').textContent = `${state.config.level} · ${state.config.language}`;
+      $('summaryTopic').textContent = details.label;
+      $('summaryTopic').title = details.label;
+      $('summaryFormat').textContent = `${state.config.questionCount} ${state.config.questionCount === 1 ? 'Q' : 'Qs'} · ${state.config.ao} · ${state.config.difficulty}`;
+      $('summaryTiming').textContent = state.config.timedMode ? 'IB Conditions (90s/mark)' : 'Untimed Practice';
+      $('summaryTiming').className = state.config.timedMode ? 'font-semibold text-sky-200' : 'font-semibold text-slate-300';
+
+      if (state.sources.length > 0) {
+        $('summaryGrounding').textContent = `${state.sources.length} Textbook Source(s) + IB`;
+        $('summaryGrounding').className = 'font-semibold text-emerald-300';
+      } else {
+        $('summaryGrounding').textContent = 'IB 2027 Bank Only';
+        $('summaryGrounding').className = 'font-semibold text-amber-300';
+      }
+    }
+
+    /**************************************************************************
+     * 13. EVENT LISTENERS & INITIALIZATION
+     **************************************************************************/
+    function bindEvents() {
+      // Source Panel Collapsible Toggle
+      $('toggleSourcePanelBtn').addEventListener('click', () => {
+        state.sourcePanelOpen = !state.sourcePanelOpen;
+        $('sourceManagerPanel').classList.toggle('hidden', !state.sourcePanelOpen);
+        $('toggleSourcePanelBtn').textContent = state.sourcePanelOpen ? 'Hide Source Panel' : 'Manage Textbook PDFs';
+      });
+
+      // PDF vs Paste Excerpt Tabs
+      $('tabUploadPdf').addEventListener('click', () => {
+        $('panelUploadPdf').classList.remove('hidden');
+        $('panelPasteExcerpt').classList.add('hidden');
+        $('tabUploadPdf').className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-ib-900 shadow-sm transition cursor-pointer';
+        $('tabPasteExcerpt').className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-ib-900 transition cursor-pointer';
+      });
+      $('tabPasteExcerpt').addEventListener('click', () => {
+        $('panelUploadPdf').classList.add('hidden');
+        $('panelPasteExcerpt').classList.remove('hidden');
+        $('tabPasteExcerpt').className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-ib-900 shadow-sm transition cursor-pointer';
+        $('tabUploadPdf').className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-ib-900 transition cursor-pointer';
+      });
+
+      // PDF Drag-and-Drop & Picker
+      const dropZone = $('pdfDropZone');
+      const fileInput = $('pdfFileInput');
+      dropZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => handlePdfFiles(e.target.files));
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('border-ib-700', 'bg-ib-50');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('border-ib-700', 'bg-ib-50');
+        });
+      });
+      dropZone.addEventListener('drop', (e) => {
+        if (e.dataTransfer?.files?.length) handlePdfFiles(e.dataTransfer.files);
+      });
+
+      // Add Pasted Excerpt & Clear All Sources
+      $('addExcerptBtn').addEventListener('click', addPastedExcerpt);
+      $('clearAllSourcesBtn').addEventListener('click', () => {
+        state.sources = [];
+        renderSourcesUI();
+        showToast('Cleared all uploaded textbook sources.', 'info');
+      });
+
+      // Configuration Controls
+      document.querySelectorAll('.level-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.config.level = btn.getAttribute('data-level');
+          populateTopicDropdown();
+          syncConfigButtonsUI();
+        });
+      });
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.config.language = btn.getAttribute('data-lang');
+          syncConfigButtonsUI();
+        });
+      });
+
+      $('topicSelect').addEventListener('change', (e) => {
+        state.config.topicValue = e.target.value;
+        renderTopicPreview();
+        updateSessionBlueprint();
+      });
+
+      document.querySelectorAll('.qcount-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.config.questionCount = Number(btn.getAttribute('data-qcount'));
+          syncConfigButtonsUI();
+        });
+      });
+
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.config.difficulty = btn.getAttribute('data-diff');
+          syncConfigButtonsUI();
+        });
+      });
+
+      document.querySelectorAll('.ao-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.config.ao = btn.getAttribute('data-ao');
+          syncConfigButtonsUI();
+        });
+      });
+
+      $('timedModeToggle').addEventListener('click', () => {
+        state.config.timedMode = !state.config.timedMode;
+        syncConfigButtonsUI();
+      });
+
+      // Generate Exam
+      $('generateExamBtn').addEventListener('click', generatePracticeExam);
+
+      // Active Exam Controls
+      $('exitExamBtn').addEventListener('click', () => {
+        showDialog({
+          title: 'Return to Exam Setup?',
+          message: 'Exiting this active session will discard your current answers and stop the timer.',
+          variant: 'warning',
+          buttons: [
+            { label: 'Continue Exam', primary: false },
+            {
+              label: 'Exit to Setup',
+              primary: true,
+              onClick: () => {
+                stopExamTimer();
+                switchView('setup');
+              }
+            }
+          ]
+        });
+      });
+      $('submitExamBtn').addEventListener('click', requestSubmitExam);
+
+      // Results Dashboard Controls
+      $('backToSetupBtn').addEventListener('click', () => switchView('setup'));
+      $('regenerateSameBtn').addEventListener('click', generatePracticeExam);
+      $('printResultsBtn').addEventListener('click', () => window.print());
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      populateTopicDropdown();
+      syncConfigButtonsUI();
+      renderSourcesUI();
+    });
+  </script>
+</body>
+</html>
